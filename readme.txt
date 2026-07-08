@@ -4,7 +4,7 @@ Donate link: https://www.buymeacoffee.com/abuhayat
 Tags: block, woocommerce, recent products, latest products, gutenberg block
 Requires at least: 6.5
 Tested up to: 7.0
-Stable tag: 2.0.3
+Stable tag: 2.0.4
 Requires PHP: 7.4
 Requires Plugins:  woocommerce
 License: GPLv3 or later
@@ -127,8 +127,10 @@ https://wordpress.org/support/plugin/recent-products-block/
 2. Default Layout
 
 == Changelog ==
+= 2.0.4 = 8 July  2026
+* Added latest dashboard .
 
-= 2.0.1 = -20 MAY 2026
+= 2.0.3 = -20 May 2026
 
 * Fixed plugin guideline compliance issues.
 * Improved readme structure and formatting.

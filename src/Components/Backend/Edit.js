@@ -128,8 +128,7 @@ const Edit = (props) => {
     currentPostId,
   } = props || {};
 
-  const { options } = attributes || {};
-  const { theme = "default" } = options || {};
+
   const shortcode = `[wrpb id=${currentPostId}]`;
 
   useEffect(() => {

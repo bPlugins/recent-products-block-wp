@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Recent Products Block
  * Description: Display WooCommerce Recent Products
- * Version: 2.0.3
+ * Version: 2.0.4
  * Author: bPlugins
  * Author URI: https://bplugins.com
  * Plugin URI: https://github.com/bPlugins/recent-products-block-wp.git
@@ -22,7 +22,7 @@ if ( !defined( 'ABSPATH' ) ) { exit; }
 
 // Constant
 
-         define( 'RECENT_PRODUCTS_BLOCK_VERSION', ( defined( 'WP_DEBUG' ) && WP_DEBUG ) ? (string) time() : '2.0.3' );
+         define( 'RECENT_PRODUCTS_BLOCK_VERSION', ( defined( 'WP_DEBUG' ) && WP_DEBUG ) ? (string) time() : '2.0.4' );
          define( 'RECENT_PRODUCTS_BLOCK_DIR_URL', plugin_dir_url( __FILE__ ) );
          define( 'RECENT_PRODUCTS_BLOCK_DIR_PATH', plugin_dir_path( __FILE__ ) );
 
