@@ -12,7 +12,7 @@ License URI: https://www.gnu.org/licenses/gpl-3.0.html
 Plugin URI: https://github.com/bPlugins/recent-products-block-wp
 
 
-Showcase recently added WooCommerce products anywhere in the Gutenberg editor with flexible display settings.
+Showcase recently added WooCommerce products anywhere in the Gutenberg editor with flexible display settings .
 
 == Development Source ==
 
