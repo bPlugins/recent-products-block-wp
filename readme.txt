@@ -4,7 +4,7 @@ Donate link: https://www.buymeacoffee.com/abuhayat
 Tags: block, woocommerce, recent products, latest products, gutenberg block
 Requires at least: 6.5
 Tested up to: 7.0
-Stable tag: 2.0.4
+Stable tag: 2.0.5
 Requires PHP: 7.4
 Requires Plugins:  woocommerce
 License: GPLv3 or later
@@ -127,6 +127,9 @@ https://wordpress.org/support/plugin/recent-products-block/
 2. Default Layout
 
 == Changelog ==
+= 2.0.5 =
+* Added Black Friday & Cyber Monday (BFCM) promotional banner.
+
 = 2.0.4 = 8 July  2026
 * Added latest dashboard .
 
