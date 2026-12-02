@@ -9,7 +9,6 @@ if ( ! class_exists( 'wrp_PromoBanner' ) ) {
     class wrp_PromoBanner {
 
         const DISMISSED_KEY   = 'wrp_promo_banner_dismissed_bfcm2026';
-        const EXPIRATION_DATE = '2026-12-05 23:59:59';
 
         /**
          * Track whether banner has been rendered on this request.
@@ -17,11 +16,6 @@ if ( ! class_exists( 'wrp_PromoBanner' ) ) {
          * @var bool
          */
         private static $rendered = false;
-
-        /**
-         * Recent Products Block pricing URL.
-         */
-        const COUPON_URL = 'https://bplugins.com/products/recent-products-block/pricing/?utm_source=admin&utm_medium=dashboard&utm_campaign=bfcm2026';
 
         public function __construct() {
 
@@ -32,7 +26,7 @@ if ( ! class_exists( 'wrp_PromoBanner' ) ) {
         }
 
         /* ---------------------------------------------------------
-         * Screen, Expiration, Dismissal & Pro Helpers
+         * Screen & Sale Helpers
          * --------------------------------------------------------- */
 
         /**
@@ -82,21 +76,6 @@ if ( ! class_exists( 'wrp_PromoBanner' ) ) {
         }
 
         /**
-         * Check whether the promotional campaign has expired.
-         */
-        private function is_expired(): bool {
-
-            if ( current_time( 'Y-m-d' ) > '2026-12-05' ) {
-                return true;
-            }
-
-            $expiry_timestamp = strtotime( self::EXPIRATION_DATE );
-            $current_time     = current_time( 'timestamp' );
-
-            return $current_time > $expiry_timestamp;
-        }
-
-        /**
          * Determine whether the banner should be skipped.
          */
         private function should_skip(): bool {
@@ -106,15 +85,13 @@ if ( ! class_exists( 'wrp_PromoBanner' ) ) {
                 return true;
             }
 
-            // Hide after December 5, 2026.
-            if ( $this->is_expired() ) {
+            // Not on the sale page itself.
+            if ( isset( $_GET['page'] ) && \RecentProductsBlock\Inc\Deal::SLUG === sanitize_key( wp_unslash( $_GET['page'] ) ) ) {
                 return true;
             }
 
-            // Hardcoded Free version check.
-            $is_premium = false;
-
-            if ( $is_premium ) {
+            // Only while the sale runs, and never on Pro.
+            if ( ! \RecentProductsBlock\Inc\Deal::isActive() ) {
                 return true;
             }
 
@@ -439,7 +416,7 @@ if ( ! class_exists( 'wrp_PromoBanner' ) ) {
 
             self::$rendered = true;
 
-            $coupon_url = esc_url( self::COUPON_URL );
+            $deal_url = \RecentProductsBlock\Inc\Deal::url();
 
             // Icon URL: Use local asset if available, fallback to wp.org icon.
             $icon_url = ( defined( 'RECENT_PRODUCTS_BLOCK_DIR_URL' ) && defined( 'RECENT_PRODUCTS_BLOCK_DIR_PATH' ) && file_exists( RECENT_PRODUCTS_BLOCK_DIR_PATH . 'build/images/logo.947c3dbb.png' ) )
@@ -475,9 +452,12 @@ if ( ! class_exists( 'wrp_PromoBanner' ) ) {
 
                             <span>
                                 <?php
-                                esc_html_e(
-                                    'Recent Products Block Biggest Black Friday Sale Is Live – Save Up to 45%!',
-                                    'recent-products-block'
+                                echo esc_html(
+                                    sprintf(
+                                        /* translators: %s: The discount, e.g. "45%" or "up to 60%". */
+                                        __( 'Recent Products Block Biggest Black Friday Sale Is Live – Save %s!', 'recent-products-block' ),
+                                        \RecentProductsBlock\Inc\Deal::offText()
+                                    )
                                 );
                                 ?>
                             </span>
@@ -524,9 +504,7 @@ if ( ! class_exists( 'wrp_PromoBanner' ) ) {
                     <!-- CTA Button -->
 
                     <a
-                        href="<?php echo $coupon_url; ?>"
-                        target="_blank"
-                        rel="noopener noreferrer"
+                        href="<?php echo esc_url( $deal_url ); ?>"
                         class="wrp-btn-cta"
                     >
                         <?php esc_html_e( 'Unlock PRO Features →', 'recent-products-block' ); ?>

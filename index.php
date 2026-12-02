@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Recent Products Block
  * Description: Display WooCommerce Recent Products
- * Version: 2.0.5
+ * Version: 2.0.6
  * Author: bPlugins
  * Author URI: https://bplugins.com
  * Plugin URI: https://github.com/bPlugins/recent-products-block-wp.git
@@ -22,7 +22,7 @@ if ( !defined( 'ABSPATH' ) ) { exit; }
 
 // Constant
 
-         define( 'RECENT_PRODUCTS_BLOCK_VERSION', ( defined( 'WP_DEBUG' ) && WP_DEBUG ) ? (string) time() : '2.0.5' );
+         define( 'RECENT_PRODUCTS_BLOCK_VERSION', ( defined( 'WP_DEBUG' ) && WP_DEBUG ) ? (string) time() : '2.0.6' );
          define( 'RECENT_PRODUCTS_BLOCK_DIR_URL', plugin_dir_url( __FILE__ ) );
          define( 'RECENT_PRODUCTS_BLOCK_DIR_PATH', plugin_dir_path( __FILE__ ) );
 
@@ -91,6 +91,7 @@ if ( !defined( 'ABSPATH' ) ) { exit; }
 		require_once RECENT_PRODUCTS_BLOCK_DIR_PATH . 'inc/BlockRenderer.php';
         require_once RECENT_PRODUCTS_BLOCK_DIR_PATH . 'inc/adminMenu.php';
         require_once RECENT_PRODUCTS_BLOCK_DIR_PATH . 'inc/class-wrp-promo-banner.php';
+        require_once RECENT_PRODUCTS_BLOCK_DIR_PATH . 'includes/admin/Deal.php';
        
 
 
@@ -159,18 +160,27 @@ new Recent_Products_Block_Plugin();
 
     function wrpPluginActionLinks( $links, $file ) {
         if ( plugin_basename( __FILE__ ) === $file ) {
-            $goProLink = 'https://bplugins.com/products/recent-products-block/pricing/?utm_source=admin&utm_medium=plugins&utm_campaign=bfcm2026';
+            if ( \RecentProductsBlock\Inc\Deal::isActive() ) {
+                $links['bfcm-deal'] = sprintf(
+                    '<a href="%s" style="%s">%s</a>',
+                    esc_url( \RecentProductsBlock\Inc\Deal::url() ),
+                    'color: #dc2626; font-weight: 700;',
+                    sprintf(
+                        /* translators: %s: The discount, e.g. "45%" or "up to 60%". */
+                        __( 'Get Pro Now and Save %s in this BFCM!', 'recent-products-block' ),
+                        \RecentProductsBlock\Inc\Deal::offText()
+                    )
+                );
+            } else {
+                $goProLink = 'https://bplugins.com/products/recent-products-block/pricing/?utm_source=admin&utm_medium=plugins&utm_campaign=bfcm2026';
 
-            $linkText = ( current_time( 'Y-m-d' ) > '2026-12-05' )
-                ? __( 'Upgrade to Pro', 'recent-products-block' )
-                : __( 'Upgrade to Pro & Save Up to 45% This Black Friday!', 'recent-products-block' );
-
-            $links['help-and-demos'] = sprintf(
-                '<a href="%s" target="_blank" rel="noopener noreferrer" style="%s">%s</a>',
-                esc_url( $goProLink ),
-                'color:#d63638;font-weight:bold;',
-                $linkText
-            );
+                $links['help-and-demos'] = sprintf(
+                    '<a href="%s" target="_blank" rel="noopener noreferrer" style="%s">%s</a>',
+                    esc_url( $goProLink ),
+                    'color:#d63638;font-weight:bold;',
+                    __( 'Upgrade to Pro', 'recent-products-block' )
+                );
+            }
         }
 
         return $links;

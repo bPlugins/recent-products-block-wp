@@ -1,4 +1,4 @@
-
+import { __, sprintf } from '@wordpress/i18n';
 import logo from "../../../assets/logo.png"
 import thumbnail from "../../../assets/thumbnail.png"
 
@@ -31,6 +31,56 @@ export const dashboardInfo = (info) => {
     },
   };
 }
+
+// Sale page (the "Black Friday" submenu). Dates, discount and coupon come from PHP (RecentProductsBlock\Inc\Deal).
+export const dealPageInfo = (info) => {
+  const { version, endTime = 0, discount = 0, upTo = 0, coupon = '', dashboardUrl = '' } = info;
+  const { media } = dashboardInfo({ version });
+  const freemius = { product_id: 23056, plan_id: 38798, public_key: 'pk_e4706ce581c33e77292c9ac80d1fe' };
+  const utm = 'utm_source=admin&utm_medium=deal-page&utm_campaign=bfcm2026';
+
+  const endDate = new Date(endTime).toLocaleDateString(undefined, { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' });
+
+  return {
+    name: 'Recent Products Block',
+    version,
+    media,
+    freemius,
+    deal: {
+      endTime,
+      discount,
+      upTo,
+      coupon,
+      label: __('Black Friday · Cyber Monday', 'recent-products-block'),
+      licenses: [1, 3, null],
+      featured: 'unlimited',
+      cycles: ['lifetime'],
+      hero: {
+        description: __('You are on the free version. Upgrade at our lowest price of the year and unlock ready-made templates, price and discount controls, and full color and typography settings.', 'recent-products-block')
+      },
+      spotlight: {
+        licenses: 1,
+        cycle: 'lifetime',
+        items: [
+          { title: __('2+ Ready-Made Templates', 'recent-products-block'), description: __('Polished product grid layouts in one click', 'recent-products-block') },
+          { title: __('Price & Discount Controls', 'recent-products-block'), description: __('Style prices and sale tags your way', 'recent-products-block') },
+          { title: __('Color & Typography Settings', 'recent-products-block'), description: __('Match every element to your brand', 'recent-products-block') },
+          { title: __('Product Card Styling', 'recent-products-block'), description: __('Background, padding and shadow for each card', 'recent-products-block') },
+          { title: __('Image Size & Fit Control', 'recent-products-block'), description: __('Set image width, height and object-fit', 'recent-products-block') },
+          { title: __('Average Rating Styling', 'recent-products-block'), description: __('Ratings and review counts styled to fit', 'recent-products-block') }
+        ]
+      },
+      pricingUrl: `https://bplugins.com/products/recent-products-block/pricing/?${utm}`,
+      supportUrl: 'https://bplugins.com/support/',
+      dashboardUrl,
+      terms: sprintf(
+        /* translators: %s: Last day of the sale. */
+        __('Sale ends %s. Prices are in USD.', 'recent-products-block'),
+        endDate
+      )
+    }
+  };
+};
 
 export const welcomeInfo = (adminUrl = "") => ({
   // Hero card keyword chips
@@ -154,6 +204,13 @@ export const welcomeInfo = (adminUrl = "") => ({
 
   // Changelogs — each list item starts with <strong>Type:</strong> for badges
   changelogs: [
+    {
+      version: "2.0.6 - 02 December, 2026",
+      type: "new",
+      list: [
+        "<strong>New:</strong> Added a Black Friday deal page with live sale prices; the promotional banner and plugin action link now open it.",
+      ],
+    },
     {
       version: "2.0.5",
       type: "update",
