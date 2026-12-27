@@ -1,0 +1,47 @@
+name: CI - PHPCS & Plugin Check
+
+on:
+  push:
+    branches: [development, test, main]
+  pull_request:
+    branches: [development, test, main]
+
+jobs:
+  phpcs:
+    name: PHPCS
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '7.4'
+          tools: cs2pr, composer
+
+      - name: Install PHPCS and WordPress standards
+        run: |
+          composer global require --dev squizlabs/php_codesniffer wp-coding-standards/wpcs phpcompatibility/phpcompatibility-wp dealerdirect/phpcodesniffer-composer-installer
+
+      - name: Run PHPCS
+        run: |
+          phpcs --standard=WordPress --extensions=php --ignore=node_modules,vendor,build --report=checkstyle . | cs2pr
+
+  plugin-check:
+    name: Plugin Check
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '7.4'
+
+      - name: Setup WordPress environment
+        uses: WordPress/plugin-check-action@v1
+        with:
+          build-dir: '.'
+          wp-version: 'latest'

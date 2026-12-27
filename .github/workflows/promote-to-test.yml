@@ -1,0 +1,26 @@
+name: Promote development to test
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [development]
+
+jobs:
+  promote:
+    name: Create PR to test
+    runs-on: ubuntu-latest
+    if: github.event_name == 'push'
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Create Pull Request to test
+        uses: peter-evans/create-pull-request@v7
+        with:
+          branch: promote/dev-to-test
+          base: test
+          title: 'Promote development to test'
+          body: 'Automated PR to promote changes from `development` to `test`.'
+          labels: promotion
