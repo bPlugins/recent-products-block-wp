@@ -17,7 +17,7 @@ jobs:
       - name: Setup PHP
         uses: shivammathur/setup-php@v2
         with:
-          php-version: '7.4'
+          php-version: '8.0'
           tools: cs2pr, composer
 
       - name: Install PHPCS and WordPress standards
@@ -35,12 +35,7 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v4
 
-      - name: Setup PHP
-        uses: shivammathur/setup-php@v2
-        with:
-          php-version: '7.4'
-
-      - name: Setup WordPress environment
+      - name: Plugin Check
         uses: WordPress/plugin-check-action@v1
         with:
           build-dir: '.'

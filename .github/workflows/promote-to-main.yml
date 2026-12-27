@@ -1,7 +1,6 @@
 name: Promote test to main
 
 on:
-  workflow_dispatch:
   push:
     branches: [test]
 
@@ -9,18 +8,22 @@ jobs:
   promote:
     name: Create PR to main
     runs-on: ubuntu-latest
-    if: github.event_name == 'push'
+    permissions:
+      contents: write
+      pull-requests: write
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
         with:
+          ref: test
           fetch-depth: 0
 
-      - name: Create Pull Request to main
-        uses: peter-evans/create-pull-request@v7
+      - name: Create Pull Request
+        uses: repo-sync/pull-request@v2
         with:
-          branch: promote/test-to-main
-          base: main
-          title: 'Promote test to main'
-          body: 'Automated PR to promote changes from `test` to `main`.'
-          labels: promotion
+          destination_branch: main
+          source_branch: test
+          pr_title: 'Promote test to main'
+          pr_body: 'Automated PR to promote changes from `test` to `main`.'
+          pr_label: 'promotion'
+          github_token: ${{ secrets.GITHUB_TOKEN }}
