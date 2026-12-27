@@ -13,85 +13,47 @@
  * Requires at least: 6.5
  * Requires PHP: 7.4
  * Requires Plugins:  woocommerce
- * @fs_premium_only /vendor/freemius-lite,
  *
  */
 
 // ABS PATH
 if ( !defined( 'ABSPATH' ) ) { exit; }
 
-// Constant
+/*
+ * Whether Recent Products Block Pro is active on this site (single site or network-wide).
+ * Pro registers the same block, post type and shortcode, so while it is active the free code does not load.
+ * A closure, so no global function is declared just for this check.
+ */
+$recent_products_block_pro_active = ( static function () {
+	if ( function_exists( 'wrp_fs' ) ) {
+		return true;
+	}
 
+	$active = (array) get_option( 'active_plugins', [] );
+
+	if ( is_multisite() ) {
+		$active = array_merge( $active, array_keys( (array) get_site_option( 'active_sitewide_plugins', [] ) ) );
+	}
+
+	foreach ( $active as $plugin ) {
+		if ( is_string( $plugin ) && 0 === strpos( $plugin, 'recent-products-block-pro/' ) ) {
+			return true;
+		}
+	}
+
+	return false;
+} )();
+
+if ( ! $recent_products_block_pro_active ) {
+
+		// Constant
          define( 'RECENT_PRODUCTS_BLOCK_VERSION', ( defined( 'WP_DEBUG' ) && WP_DEBUG ) ? (string) time() : '2.0.6' );
          define( 'RECENT_PRODUCTS_BLOCK_DIR_URL', plugin_dir_url( __FILE__ ) );
          define( 'RECENT_PRODUCTS_BLOCK_DIR_PATH', plugin_dir_path( __FILE__ ) );
 
-// freemius
- if ( function_exists( 'wrp_fs' ) ) {
-
-		register_activation_hook( __FILE__, function () {
-			if ( is_plugin_active( 'recent-products-block/index.php' ) ) {
-				deactivate_plugins( 'recent-products-block/index.php' );
-			}
-			if ( is_plugin_active( 'recent-products-block-pro/index.php' ) ) {
-				deactivate_plugins( 'recent-products-block-pro/index.php' );
-			}
-		} );
-    } else {
-      
-
-
-        if ( ! function_exists( 'wrp_fs' ) ) {
-
-            // ... Freemius integration snippet ...
-	 function wrp_fs() {
-        global $wrp_fs;
-
-        // Include Freemius SDK.
-          if ( ! isset( $wrp_fs ) ) {
-
-						require_once RECENT_PRODUCTS_BLOCK_DIR_PATH . '/vendor/freemius-lite/start.php';
-
-            $apbConfig = array(
-                '__FILE__'            => __FILE__,
-                'id'                  => '23056',
-                'slug'                => 'recent-products-block',
-                'premium_slug'        => 'recent-products-block-pro',
-                'type'                => 'plugin',
-                'public_key'          => 'pk_e4706ce581c33e77292c9ac80d1fe',
-                'is_premium'          => false,
-                'premium_suffix'      => 'Pro',
-    
-                'has_premium_version' => true,
-                'has_addons'          => false,
-                'has_paid_plans'      => true,
-                'trial'               => array(
-                    'days'               => 7,
-                    'is_require_payment' => true,
-                ),
-                'menu'                => array(
-                    'slug'           => 'recent-products-dashboard',
-                    'first-path'     => 'admin.php?page=recent-products-dashboard#/welcome',
-                    'contact'        => false,
-                    'support'        => false,
-                ),
-            );
-            $wrp_fs = fs_lite_dynamic_init( $apbConfig );
-        }
-
-        return $wrp_fs;
-     }
-     wrp_fs();
-    // Signal that SDK was initiated.
-    do_action( 'wrp_fs_loaded' );
-        }
-
-	
-
 		require_once RECENT_PRODUCTS_BLOCK_DIR_PATH . 'inc/BlockRenderer.php';
         require_once RECENT_PRODUCTS_BLOCK_DIR_PATH . 'inc/adminMenu.php';
-        require_once RECENT_PRODUCTS_BLOCK_DIR_PATH . 'inc/class-wrp-promo-banner.php';
-        require_once RECENT_PRODUCTS_BLOCK_DIR_PATH . 'includes/admin/Deal.php';
+        require_once RECENT_PRODUCTS_BLOCK_DIR_PATH . 'inc/class-wrp-cleanup.php';
        
 
 
@@ -160,27 +122,14 @@ new Recent_Products_Block_Plugin();
 
     function wrpPluginActionLinks( $links, $file ) {
         if ( plugin_basename( __FILE__ ) === $file ) {
-            if ( \RecentProductsBlock\Inc\Deal::isActive() ) {
-                $links['bfcm-deal'] = sprintf(
-                    '<a href="%s" style="%s">%s</a>',
-                    esc_url( \RecentProductsBlock\Inc\Deal::url() ),
-                    'color: #dc2626; font-weight: 700;',
-                    sprintf(
-                        /* translators: %s: The discount, e.g. "45%" or "up to 60%". */
-                        __( 'Get Pro Now and Save %s in this BFCM!', 'recent-products-block' ),
-                        \RecentProductsBlock\Inc\Deal::offText()
-                    )
-                );
-            } else {
-                $goProLink = 'https://bplugins.com/products/recent-products-block/pricing/?utm_source=admin&utm_medium=plugins&utm_campaign=bfcm2026';
+            $goProLink = 'https://bplugins.com/products/recent-products-block/pricing/?utm_source=admin&utm_medium=plugins';
 
-                $links['help-and-demos'] = sprintf(
-                    '<a href="%s" target="_blank" rel="noopener noreferrer" style="%s">%s</a>',
-                    esc_url( $goProLink ),
-                    'color:#d63638;font-weight:bold;',
-                    __( 'Upgrade to Pro', 'recent-products-block' )
-                );
-            }
+            $links['help-and-demos'] = sprintf(
+                '<a href="%s" target="_blank" rel="noopener noreferrer" style="%s">%s</a>',
+                esc_url( $goProLink ),
+                'color:#d63638;font-weight:bold;',
+                esc_html__( 'Upgrade to Pro', 'recent-products-block' )
+            );
         }
 
         return $links;

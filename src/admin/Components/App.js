@@ -9,7 +9,6 @@ import Welcome from "../../../../bpl-tools/Admin/Welcome";
 import Demos from "../../../../bpl-tools/Admin/Demos";
 import Pricing from "../../../../bpl-tools/Admin/Pricing";
 import FeatureCompare from "../../../../bpl-tools/Admin/FeatureCompare";
-import OurPlugins from "../../../../bpl-tools/Admin/OurPlugins";
 import Settings from "../../../../bpl-tools/Admin/Settings";
 
 import Layout from "./Layout";
@@ -42,8 +41,6 @@ const App = (props) => {
             path="feature-comparison"
             element={<FeatureCompare plans={["free", "pro"]} {...props} />}
           />
-
-          <Route path="our-plugins" element={<OurPlugins {...props} />} />
 
           <Route path="settings" element={<Settings {...props} ajaxAction="wrpbSaveUninstallOption" />} />
 

@@ -6,6 +6,15 @@ use RecentProductsBlock\Inc\BlockRenderer;
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
+// Without WooCommerce there are no products to show, and calling its functions would crash the page.
+if ( ! function_exists( 'wc_get_products' ) ) {
+	// Editor preview only: tell the author why the block is empty. Visitors see nothing.
+	if ( defined( 'REST_REQUEST' ) && REST_REQUEST && current_user_can( 'edit_posts' ) ) {
+		echo '<h3 class="wrpNoProductFound">' . esc_html__( 'Please activate WooCommerce to show the products.', 'recent-products-block' ) . '</h3>';
+	}
+	return;
+}
+
 require_once RECENT_PRODUCTS_BLOCK_DIR_PATH . 'inc/style.php';
 
 
