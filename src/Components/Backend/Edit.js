@@ -9,6 +9,7 @@ import { tabController } from "../../../../bpl-tools/utils/functions";
 import Settings from "./Settings/Settings";
 import { useBlockProps } from "@wordpress/block-editor";
 import ClipBoard from "./Settings/ClipBoard";
+import { getFontImports } from "../../utils/googleFonts";
 
 /**
  * Remove empty / default-ish values to reduce payload size.
@@ -137,8 +138,11 @@ const Edit = (props) => {
 
   useEffect(() => tabController(), [isSelected]);
 
+  const fontImports = getFontImports(attributes);
+
   return (
     <div {...useBlockProps({ draggable: false })}>
+      {fontImports && <style>{fontImports}</style>}
       <Settings
         attributes={attributes}
         device={deviceDetect}

@@ -36,6 +36,7 @@ $recent_products_block_options             = $attributes['options'] ?? [];
 
 
 wp_enqueue_style( 'wrp-recent-products-style' );
+Recent_Products_Block_Settings::enqueue_fonts( $attributes );
 
 // Block classes
 $recent_products_block_class_name       = $attributes['className'] ?? '';

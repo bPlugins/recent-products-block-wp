@@ -54,6 +54,7 @@ if ( ! $recent_products_block_pro_active ) {
 		require_once RECENT_PRODUCTS_BLOCK_DIR_PATH . 'inc/BlockRenderer.php';
         require_once RECENT_PRODUCTS_BLOCK_DIR_PATH . 'inc/adminMenu.php';
         require_once RECENT_PRODUCTS_BLOCK_DIR_PATH . 'inc/class-wrp-cleanup.php';
+        require_once RECENT_PRODUCTS_BLOCK_DIR_PATH . 'inc/class-wrp-settings.php';
        
 
 

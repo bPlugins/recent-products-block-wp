@@ -60,6 +60,7 @@ function recent_products_block_uninstall_site() {
 	delete_option( 'recent-products-block-opt_in' );
 	delete_option( 'recent-products-block-marketing-allowed' );
 	delete_option( 'wrpb_cleanup_version' );
+	delete_option( 'wrpb_settings' );
 	delete_option( 'wrpbDeleteDataOnUninstall' );
 }
 

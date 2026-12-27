@@ -5,7 +5,7 @@ import thumbnail from "../../../assets/thumbnail.png"
 const slug = 'recent-products-block';
 
 export const dashboardInfo = (info) => {
-  const { version, adminUrl, deleteDataOnUninstall, uninstallNonce } = info;
+  const { version, adminUrl, deleteDataOnUninstall, uninstallNonce, googleFonts, googleFontsNonce } = info;
 
 
 
@@ -19,7 +19,15 @@ export const dashboardInfo = (info) => {
     adminUrl,
     deleteDataOnUninstall,
     uninstallNonce,
+    googleFonts,
+    googleFontsNonce,
     displayOurPlugins: false,
+    // Used for the checkout links of the Feature Comparison page.
+    freemius: {
+      product_id: 23056,
+      plan_id: 38798,
+      public_key: 'pk_e4706ce581c33e77292c9ac80d1fe'
+    },
     media: {
       logo: `${logo}`,
       // banner: ``,

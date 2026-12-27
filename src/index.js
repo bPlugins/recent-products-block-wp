@@ -1,5 +1,6 @@
 import { registerBlockType, createBlock } from '@wordpress/blocks';
 
+import './utils/googleFonts';
 import metadata from '../src/block.json';
 import Edit from './Components/Backend/Edit';
 import './editor.scss';

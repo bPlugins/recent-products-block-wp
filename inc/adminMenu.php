@@ -98,6 +98,8 @@ class Recent_Products_Block_Admin {
 				'adminUrl'  => admin_url(),
 				'deleteDataOnUninstall' => (bool) get_option( 'wrpbDeleteDataOnUninstall', false ),
 				'uninstallNonce' => wp_create_nonce( 'wrpb_save_uninstall_option' ),
+				'googleFonts' => Recent_Products_Block_Settings::google_fonts(),
+				'googleFontsNonce' => wp_create_nonce( Recent_Products_Block_Settings::NONCE ),
 			] ) ); ?>'
 		></div>
 	<?php }

@@ -36,7 +36,15 @@ This plugin connects to the following external third-party library from the admi
 * Source / GitHub: https://github.com/bPlugins/bpl-tools
 * License: GPL-2.0-or-later – https://www.gnu.org/licenses/gpl-2.0.html
 * Purpose: Shared utility library providing admin dashboard components and common Gutenberg editor controls.
-* External Services: The library may connect to bPlugins, WordPress.org, and Freemius services for product data and checkout functionality. See full details: https://github.com/bPlugins/bpl-tools#external-requests--why-they-are-made
+* External Services: None on its own. Plan and price data is bundled with the plugin.
+
+= Freemius checkout =
+Only when an administrator clicks a "Buy Now" or "Get Pro" button on the plugin's Pricing or Feature Comparison page, the Freemius checkout (checkout.freemius.com) opens in a new browser tab to buy the Pro version. Nothing is sent before that click.
+Terms: https://freemius.com/terms/ - Privacy: https://freemius.com/privacy/
+
+= Google Fonts =
+Used only when an administrator turns on "Load Google Fonts" (Recent Products > Dashboard > Settings). It is off by default, also after an update. While it is on, on the pages that show a block with a Google font chosen in its Typography and in the block editor, the visitor's browser requests that font from fonts.googleapis.com and fonts.gstatic.com, which sends the visitor's IP address, browser details and the font name to Google.
+Terms: https://developers.google.com/terms - Privacy: https://policies.google.com/privacy
 
 
 == Description ==

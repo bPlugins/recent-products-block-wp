@@ -7,12 +7,16 @@ import {
 
 import Welcome from "../../../../bpl-tools/Admin/Welcome";
 import Demos from "../../../../bpl-tools/Admin/Demos";
-import Pricing from "../../../../bpl-tools/Admin/Pricing";
-import FeatureCompare from "../../../../bpl-tools/Admin/FeatureCompare";
+// The Base components take the plan data as a prop: the bundled copy (utils/product-23056.json) is used,
+// so these pages make no request to api.bplugins.com. Update the file when the plans or prices change.
+import PricingBase from "../../../../bpl-tools/Admin/Pricing/Base";
+import FeatureCompareBase from "../../../../bpl-tools/Admin/FeatureCompare/Base";
 import Settings from "../../../../bpl-tools/Admin/Settings";
 
 import Layout from "./Layout";
+import GoogleFontsSetting from "./GoogleFontsSetting";
 import { demoInfo, pricingInfo, welcomeInfo } from "../utils/data";
+import product from "../utils/product-23056.json";
 
 const App = (props) => {
   const { adminUrl } = props;
@@ -33,16 +37,16 @@ const App = (props) => {
           <Route
             path="pricing"
             element={
-              <Pricing pricingInfo={pricingInfo} options={{}} {...props} />
+              <PricingBase pricingInfo={pricingInfo} options={{}} {...props} product={product} />
             }
           />
 
           <Route
             path="feature-comparison"
-            element={<FeatureCompare plans={["free", "pro"]} {...props} />}
+            element={<FeatureCompareBase plans={["free", "pro"]} {...props} product={product} />}
           />
 
-          <Route path="settings" element={<Settings {...props} ajaxAction="wrpbSaveUninstallOption" />} />
+          <Route path="settings" element={<Settings {...props} ajaxAction="wrpbSaveUninstallOption"><GoogleFontsSetting {...props} /></Settings>} />
 
           <Route path="*" element={<Navigate to="/welcome" replace />} />
         </Route>
