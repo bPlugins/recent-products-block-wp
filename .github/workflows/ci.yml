@@ -18,11 +18,11 @@ jobs:
         uses: shivammathur/setup-php@v2
         with:
           php-version: '8.0'
-          tools: cs2pr, composer
+          tools: phpcs, cs2pr
 
-      - name: Install PHPCS and WordPress standards
+      - name: Install WordPress coding standards
         run: |
-          composer global require --dev squizlabs/php_codesniffer wp-coding-standards/wpcs phpcompatibility/phpcompatibility-wp dealerdirect/phpcodesniffer-composer-installer
+          composer global require wp-coding-standards/wpcs phpcompatibility/phpcompatibility-wp dealerdirect/phpcodesniffer-composer-installer
 
       - name: Run PHPCS
         run: |
@@ -39,4 +39,3 @@ jobs:
         uses: WordPress/plugin-check-action@v1
         with:
           build-dir: '.'
-          wp-version: 'latest'
