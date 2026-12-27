@@ -1,9 +1,9 @@
 {
 	"name": "recent-products-block",
-	"version": "1.0.0",
+	"version": "2.0.7",
 	"description": "Display WooCommerce Recent Products",
 	"author": "Wasek Bellah",
-	"license": "ISC",
+	"license": "GPL-3.0-or-later",
 	"main": "build/index.js",
 	"scripts": {
 		"lint": "eslint src",
@@ -12,20 +12,20 @@
 		"format": "wp-scripts format",
 		"start": "wp-scripts start --webpack-copy-php",
 		"build": "wp-scripts build --webpack-copy-php",
-		"i18n-pot": "wp i18n make-pot . languages/recent-products-block.pot --exclude=\"src\" && cp ./languages/recent-products-block.pot ./languages/recent-products-block-en_US.po",
-		"i18n-json": "wp i18n make-json languages/ --no-purge",
-		"i18n-mo": "wp i18n make-mo languages/",
-		"i18n": "npm run i18n-pot && npm run i18n-json && npm run i18n-mo",
+		"i18n-pot": "wp i18n make-pot . languages/recent-products-block.pot --domain=recent-products-block --exclude=src,node_modules,tools,.github,.claude",
+		"i18n": "npm run i18n-pot",
 		"plugin-zip": "wp-scripts plugin-zip",
 		"zip": "zip -r recent-products-block.zip build inc languages index.php uninstall.php readme.txt",
-		"bundle": "gulp clean && npm run lint && npm run build && npm run i18n && find . -name '.DS_Store' -delete && npm run zip"
+		"bundle": "npm run lint && npm run build && npm run i18n && npm run zip"
 	},
 	"devDependencies": {
 		"@wordpress/scripts": "^27.9.0",
+		"dompurify": "^3.5.2",
 		"eslint-webpack-plugin": "^4.2.0",
-		"immer": "^10.1.1"
+		"immer": "^11.2.26",
+		"select-pure": "^0.6.3"
 	},
 	"dependencies": {
-		"react-router-dom": "^7.12.0"
+		"react-router-dom": "^7.18.8"
 	}
 }

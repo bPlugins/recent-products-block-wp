@@ -1,0 +1,43 @@
+<?xml version="1.0"?>
+<ruleset name="Recent Products Block">
+	<description>PHPCS rules for the Recent Products Block plugin: security, database, translations, WordPress API use, prefixes and PHP compatibility. Code layout rules are left out, because reformatting the existing files would add risk for no gain. The files to check are given on the command line (see .github/workflows/ci.yml).</description>
+
+	<exclude-pattern>*/node_modules/*</exclude-pattern>
+
+	<arg name="extensions" value="php"/>
+	<arg name="colors"/>
+	<arg value="sp"/>
+	<arg name="parallel" value="8"/>
+
+	<config name="testVersion" value="7.4-"/>
+	<config name="minimum_wp_version" value="6.5"/>
+
+	<rule ref="WordPress.Security"/>
+	<rule ref="WordPress.DB"/>
+	<rule ref="WordPress.WP"/>
+	<rule ref="WordPress.PHP.DevelopmentFunctions"/>
+	<rule ref="WordPress.PHP.DiscouragedPHPFunctions"/>
+	<rule ref="WordPress.PHP.NoSilencedErrors"/>
+	<rule ref="WordPress.PHP.StrictInArray"/>
+	<rule ref="Generic.PHP.Syntax"/>
+	<rule ref="PHPCompatibilityWP"/>
+
+	<rule ref="WordPress.WP.I18n">
+		<properties>
+			<property name="text_domain" type="array">
+				<element value="recent-products-block"/>
+			</property>
+		</properties>
+	</rule>
+
+	<!-- wrpb: options, AJAX actions, script handles and the post type that users already have saved. -->
+	<rule ref="WordPress.NamingConventions.PrefixAllGlobals">
+		<properties>
+			<property name="prefixes" type="array">
+				<element value="recent_products_block"/>
+				<element value="RecentProductsBlock"/>
+				<element value="wrpb"/>
+			</property>
+		</properties>
+	</rule>
+</ruleset>

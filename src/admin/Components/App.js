@@ -5,7 +5,8 @@ import {
   Navigate,
 } from "react-router-dom";
 
-import Welcome from "../../../../bpl-tools/Admin/Welcome";
+import { __ } from "@wordpress/i18n";
+
 import Demos from "../../../../bpl-tools/Admin/Demos";
 // The Base components take the plan data as a prop: the bundled copy (utils/product-23056.json) is used,
 // so these pages make no request to api.bplugins.com. Update the file when the plans or prices change.
@@ -14,9 +15,16 @@ import FeatureCompareBase from "../../../../bpl-tools/Admin/FeatureCompare/Base"
 import Settings from "../../../../bpl-tools/Admin/Settings";
 
 import Layout from "./Layout";
+import Welcome from "./Welcome";
 import GoogleFontsSetting from "./GoogleFontsSetting";
 import { demoInfo, pricingInfo, welcomeInfo } from "../utils/data";
 import product from "../utils/product-23056.json";
+
+// Exactly what uninstall.php deletes.
+const cleanupItems = [
+  __("ShortCode posts (Recent Products > ShortCodes)", "recent-products-block"),
+  __("Plugin settings (Google Fonts and this option)", "recent-products-block"),
+];
 
 const App = (props) => {
   const { adminUrl } = props;
@@ -46,7 +54,7 @@ const App = (props) => {
             element={<FeatureCompareBase plans={["free", "pro"]} {...props} product={product} />}
           />
 
-          <Route path="settings" element={<Settings {...props} ajaxAction="wrpbSaveUninstallOption"><GoogleFontsSetting {...props} /></Settings>} />
+          <Route path="settings" element={<Settings {...props} ajaxAction="wrpbSaveUninstallOption" cleanupItems={cleanupItems}><GoogleFontsSetting {...props} /></Settings>} />
 
           <Route path="*" element={<Navigate to="/welcome" replace />} />
         </Route>

@@ -41,7 +41,7 @@ export const dashboardInfo = (info) => {
 
 export const welcomeInfo = (adminUrl = "") => ({
   // Hero card keyword chips
-  keywords: ["WooCommerce", "Shortcode", "2+ Templates"],
+  keywords: ["WooCommerce", "Shortcode", "Responsive Grid"],
   keywordsLabel: "Features",
 
   // Getting Started tabbed steps
@@ -60,12 +60,12 @@ export const welcomeInfo = (adminUrl = "") => ({
           {
             num: 2,
             title: "Configure Products",
-            body: "Set how many recent WooCommerce products to display and pick a layout.",
+            body: "Set how many recent WooCommerce products to display, and filter them by stock or category.",
           },
           {
             num: 3,
             title: "Style the Cards",
-            body: "Customize image, price, rating, colors, typography, and spacing.",
+            body: "Show or hide the image, title, rating, and price, then set the colors, typography, and spacing.",
           },
           {
             num: 4,
@@ -162,6 +162,19 @@ export const welcomeInfo = (adminUrl = "") => ({
   // Changelogs — each list item starts with <strong>Type:</strong> for badges
   changelogs: [
     {
+      version: "2.0.7 - 27 December, 2026",
+      type: "update",
+      list: [
+        "<strong>Security:</strong> Draft, private, hidden, and password-protected products no longer appear in the block, and saved style values are checked. One block shows up to 60 products.",
+        "<strong>Fix:</strong> Pages with the block no longer crash when WooCommerce is not active.",
+        "<strong>Fix:</strong> The block works in the Widgets editor and the Customizer, and this dashboard works on WordPress 6.5.",
+        "<strong>New:</strong> \"Load Google Fonts\" setting, off by default.",
+        "<strong>Update:</strong> Other blocks can be added to a ShortCode.",
+        "<strong>Update:</strong> \"Delete plugin data on uninstall\" now works.",
+        "<strong>Update:</strong> Removed the Freemius opt-in, the promotional banner, the Black Friday page, and the Our Plugins page.",
+      ],
+    },
+    {
       version: "2.0.6 - 02 December, 2026",
       type: "new",
       list: [
@@ -204,29 +217,13 @@ export const welcomeInfo = (adminUrl = "") => ({
       type: "new",
       list: [
         "<strong>New:</strong> Universal Shortcodes — compatible with all page builders.",
-        "<strong>New:</strong> 2+ Ready-to-Use Product Templates.",
+        "<strong>New:</strong> 2+ Ready-to-Use Product Templates (Pro).",
         "<strong>Update:</strong> Admin Dashboard updated.",
       ]
     }
   ],
-  changelogsLimit: 6,
+  changelogsLimit: 7,
   changelogsReadMoreLabel: "View More Changelogs",
-
-  proFeatures: [
-    "Free + Pro Features: The Pro version includes everything that’s available in the free version.",
-    "Universal Shortcodes: Compatible with all page builders.",
-    "Templates: Includes 2+ ready-to-use templates.",
-    "Element Visibility Control: Show or hide any product element as needed.",
-    "Price & Discount Control: Manage product prices and discount tags easily.",
-    "Color & Typography Settings: Customize colors and typography for all elements.",
-    "Product Card Styling: Control background, padding, and shadow options.",
-    "Image Customization: Adjust image width, height, and object-fit settings.",
-    "Section Styling: Customize section padding, margin, and background.",
-    "Review Count Display: Show review counts with styling options.",
-    "Average Rating Display: Control rating colors and typography.",
-    "Responsive Design: Fully responsive and mobile-friendly layout.",
-    "Beginner-Friendly: Easy to use and simple to customize.",
-  ],
 });
 
 export const demoInfo = {
@@ -236,17 +233,14 @@ export const demoInfo = {
 
     {
       title: 'Default',
-      type: 'iframe',
       url: 'https://bblockswp.com/demo/default-recent-products/'
     },
     {
-      title: 'Theme-1',
-      type: 'iframe',
+      title: 'Theme-1 (Pro)',
       url: 'https://bblockswp.com/demo/theme-1-recent-products/'
     },
     {
-      title: 'Theme-2',
-      type: 'iframe',
+      title: 'Theme-2 (Pro)',
       url: 'https://bblockswp.com/demo/theme-2-recent-products/'
     }
 

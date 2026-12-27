@@ -1,21 +1,23 @@
 import { Outlet, Link, useLocation } from 'react-router-dom';
+import { __ } from '@wordpress/i18n';
 
-import Header from '../../../../bpl-tools/Admin/Header';
+import Header from '../../../../bpl-tools/Admin/Header/Base';
+import Button from '../../../../bpl-tools/Components/Button/Button';
 
 const navigation = [
-	{ name: 'Welcome', href: '/welcome' },
-	{ name: 'Demos', href: '/demos' },
-	{ name: 'Pricing', href: '/pricing' },
-	{ name: 'Feature Comparison', href: '/feature-comparison' },
-	{ name: 'Settings', href: '/settings' },
+	{ name: __('Welcome', 'recent-products-block'), href: '/welcome' },
+	{ name: __('Demos', 'recent-products-block'), href: '/demos' },
+	{ name: __('Pricing', 'recent-products-block'), href: '/pricing' },
+	{ name: __('Feature Comparison', 'recent-products-block'), href: '/feature-comparison' },
+	{ name: __('Settings', 'recent-products-block'), href: '/settings' }
 ];
 
 const Layout = (props) => {
-
 	const location = useLocation();
 
 	return <div className='bPlDashboard'>
-		<Header {...props}>
+		{/* Not bpl-tools Header/Free: its button has a padlock icon, and nothing in this plugin is locked. */}
+		<Header {...props} buttons={<Button className='upgrade' href='#pricing'>{__('Get Pro', 'recent-products-block')}</Button>}>
 			<nav className='bPlDashboardNav'>
 				{navigation
 					?.map((item, index) => <Link

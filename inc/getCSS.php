@@ -10,6 +10,16 @@ class GetCSS {
 	// ─── CSS Sanitization Helpers ───────────────────────────────────────
 
 	/**
+	 * Text of a saved value; '' for a list or object, which has no meaning as a CSS value.
+	 *
+	 * @param mixed $value Raw value.
+	 * @return string
+	 */
+	private static function text( $value ) {
+		return is_scalar( $value ) ? (string) $value : '';
+	}
+
+	/**
 	 * Sanitize a generic CSS value.
 	 * Strips dangerous constructs like expression(), javascript:, extra braces.
 	 *
@@ -17,7 +27,7 @@ class GetCSS {
 	 * @return string Sanitized CSS value.
 	 */
 	static function sanitize_css_value( $value ) {
-		$value = (string) $value;
+		$value = self::text( $value );
 
 		if ( '' === $value ) {
 			return '';
@@ -65,7 +75,7 @@ class GetCSS {
 	 * @return string Sanitized color or empty string.
 	 */
 	static function sanitize_css_color( $color ) {
-		$color = trim( (string) $color );
+		$color = trim( self::text( $color ) );
 
 		if ( '' === $color ) {
 			return '';
@@ -129,7 +139,7 @@ class GetCSS {
 	 * @return string Sanitized dimension or empty string.
 	 */
 	static function sanitize_css_dimension( $value ) {
-		$value = trim( (string) $value );
+		$value = trim( self::text( $value ) );
 
 		if ( '' === $value ) {
 			return '';
@@ -156,7 +166,7 @@ class GetCSS {
 	 * @return string Sanitized gradient or empty string.
 	 */
 	static function sanitize_css_gradient( $gradient ) {
-		$gradient = trim( (string) $gradient );
+		$gradient = trim( self::text( $gradient ) );
 
 		if ( '' === $gradient ) {
 			return '';
@@ -175,6 +185,21 @@ class GetCSS {
 			return '';
 		}
 
+		// Only colors, angles, percentages and keywords: no quotes, escapes or comments.
+		if ( ! preg_match( '/^[a-z0-9\s#%.,()+*\/_-]+$/i', $gradient ) || false !== strpos( $gradient, '/*' ) ) {
+			return '';
+		}
+
+		// No function that loads a file, so visitors never request an address from a saved gradient.
+		if ( preg_match( '/(?:url|image|image-set|cross-fade|element|src|paint)\s*\(/i', $gradient ) ) {
+			return '';
+		}
+
+		// An open bracket would swallow the CSS that follows.
+		if ( substr_count( $gradient, '(' ) !== substr_count( $gradient, ')' ) ) {
+			return '';
+		}
+
 		return $gradient;
 	}
 
@@ -185,14 +210,15 @@ class GetCSS {
 	 * @return string Sanitized font family.
 	 */
 	static function sanitize_css_font_family( $family ) {
-		$family = trim( (string) $family );
+		// Quotes are added where the name is printed; a quote inside it would end the CSS string.
+		$family = trim( str_replace( [ '"', "'" ], '', self::text( $family ) ) );
 
 		if ( '' === $family || 'Default' === $family ) {
 			return '';
 		}
 
-		// Allow only alphanumeric, spaces, hyphens, and quotes.
-		if ( preg_match( '/^[a-zA-Z0-9\s\-_\'",.]+$/', $family ) ) {
+		// Allow only alphanumeric, spaces, hyphens, underscores, commas and dots.
+		if ( preg_match( '/^[a-zA-Z0-9\s\-_,.]+$/', $family ) ) {
 			return $family;
 		}
 
@@ -207,32 +233,40 @@ class GetCSS {
 	 * @return string Validated value or empty string.
 	 */
 	static function sanitize_css_keyword( $value, $allowed ) {
-		$value = trim( strtolower( (string) $value ) );
+		$value = trim( strtolower( self::text( $value ) ) );
 		return in_array( $value, $allowed, true ) ? $value : '';
 	}
 
 	/**
-	 * Sanitize a URL for use in CSS background-image.
+	 * Sanitize a URL for use inside url("…") in CSS.
 	 *
 	 * @param string $url Raw URL.
 	 * @return string Sanitized URL or empty string.
 	 */
 	static function sanitize_css_url( $url ) {
-		$url = trim( (string) $url );
+		$url = trim( self::text( $url ) );
 
 		if ( '' === $url ) {
 			return '';
 		}
 
-		// Use WordPress's built-in URL sanitization.
-		$url = esc_url( $url );
+		// Not esc_url(): it is for HTML and turns & into &#038;, which a <style> tag does not turn back.
+		$url = esc_url_raw( $url, [ 'http', 'https' ] );
 
 		// Only allow http/https protocols.
 		if ( ! preg_match( '/^https?:\/\//i', $url ) && ! empty( $url ) ) {
 			return '';
 		}
 
-		return $url;
+		// Encode every character that could end the CSS string or the url().
+		return strtr( $url, [
+			'"'  => '%22',
+			"'"  => '%27',
+			'('  => '%28',
+			')'  => '%29',
+			'\\' => '%5C',
+			' '  => '%20',
+		] );
 	}
 
 
@@ -243,7 +277,7 @@ class GetCSS {
 			return '';
 		}
 
-		$value = self::sanitize_css_value( (string) $value );
+		$value = self::sanitize_css_value( $value );
 
 		if ( '' === $value ) {
 			return '';
@@ -277,7 +311,7 @@ class GetCSS {
 			$imgUrl = self::sanitize_css_url( $image['url'] ?? '' );
 
 			$styles =
-				"background: url($imgUrl);" .
+				( '' === $imgUrl ? 'background: url();' : "background: url(\"$imgUrl\");" ) .
 				self::isValidCSS( 'background-color', $overlay ) .
 				self::isValidCSS( 'background-position', $position ) .
 				self::isValidCSS( 'background-size', $size ) .
@@ -359,7 +393,7 @@ class GetCSS {
 
 	static function checkUnit( $size ) {
 
-		$value = (string) $size;
+		$value = self::text( $size );
 		$units = [ 'px', 'em', 'rem', '%', 'vh', 'vw' ];
 
 		foreach ( $units as $unit ) {
@@ -385,7 +419,7 @@ class GetCSS {
 		$fontFamily     = $typo['fontFamily'] ?? 'Default';
 		$fontCategory   = self::sanitize_css_font_family( $typo['fontCategory'] ?? 'sans-serif' );
 		$fontVariant    = $typo['fontVariant'] ?? 400;
-		$fontWeight     = self::sanitize_css_keyword( (string) ( $typo['fontWeight'] ?? '' ), [ '', '100', '200', '300', '400', '500', '600', '700', '800', '900', 'normal', 'bold', 'bolder', 'lighter' ] );
+		$fontWeight     = self::sanitize_css_keyword( $typo['fontWeight'] ?? '', [ '', '100', '200', '300', '400', '500', '600', '700', '800', '900', 'normal', 'bold', 'bolder', 'lighter' ] );
 		$isUploadFont   = $typo['isUploadFont'] ?? true;
 
 		$fontSize = $typo['fontSize'] ?? [
@@ -460,7 +494,7 @@ class GetCSS {
 			return 'none';
 		}
 
-		$shadow    = $shadow[0];
+		$shadow    = $shadow[0] ?? [];
 		$type      = self::sanitize_css_keyword( $shadow['type'] ?? 'box', [ 'box', 'text' ] ) ?: 'box';
 		$hOffset   = self::sanitize_css_dimension( $shadow['hOffset'] ?? '0px' );
 		$vOffset   = self::sanitize_css_dimension( $shadow['vOffset'] ?? '0px' );

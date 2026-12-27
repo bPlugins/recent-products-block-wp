@@ -2,14 +2,13 @@
 /**
  * Plugin Name: Recent Products Block
  * Description: Display WooCommerce Recent Products
- * Version: 2.0.6
+ * Version: 2.0.7
  * Author: bPlugins
  * Author URI: https://bplugins.com
  * Plugin URI: https://github.com/bPlugins/recent-products-block-wp.git
- * License: GPLv3
- * License URI: https://www.gnu.org/licenses/gpl-3.0.txt
+ * License: GPLv3 or later
+ * License URI: https://www.gnu.org/licenses/gpl-3.0.html
  * Text Domain: recent-products-block
- * Tested up to: 7.0
  * Requires at least: 6.5
  * Requires PHP: 7.4
  * Requires Plugins:  woocommerce
@@ -47,11 +46,12 @@ $recent_products_block_pro_active = ( static function () {
 if ( ! $recent_products_block_pro_active ) {
 
 		// Constant
-         define( 'RECENT_PRODUCTS_BLOCK_VERSION', ( defined( 'WP_DEBUG' ) && WP_DEBUG ) ? (string) time() : '2.0.6' );
+         define( 'RECENT_PRODUCTS_BLOCK_VERSION', '2.0.7' );
          define( 'RECENT_PRODUCTS_BLOCK_DIR_URL', plugin_dir_url( __FILE__ ) );
          define( 'RECENT_PRODUCTS_BLOCK_DIR_PATH', plugin_dir_path( __FILE__ ) );
 
 		require_once RECENT_PRODUCTS_BLOCK_DIR_PATH . 'inc/BlockRenderer.php';
+        require_once RECENT_PRODUCTS_BLOCK_DIR_PATH . 'inc/class-wrp-query.php';
         require_once RECENT_PRODUCTS_BLOCK_DIR_PATH . 'inc/adminMenu.php';
         require_once RECENT_PRODUCTS_BLOCK_DIR_PATH . 'inc/class-wrp-cleanup.php';
         require_once RECENT_PRODUCTS_BLOCK_DIR_PATH . 'inc/class-wrp-settings.php';
@@ -63,6 +63,7 @@ if ( ! $recent_products_block_pro_active ) {
 	     function __construct(){
 		add_action('init', [$this, 'init']);
 		add_action( 'plugins_loaded', [$this, 'pluginsLoaded'] );
+		add_action( 'before_woocommerce_init', [$this, 'declareCompatibility'] );
 	}
 
 	function init() {
@@ -78,50 +79,30 @@ if ( ! $recent_products_block_pro_active ) {
 		}
 	}
 
+	/**
+	 * Tells WooCommerce that the plugin works with its order storage (HPOS): it only reads products.
+	 */
+	function declareCompatibility(){
+		if ( class_exists( \Automattic\WooCommerce\Utilities\FeaturesUtil::class ) ) {
+			\Automattic\WooCommerce\Utilities\FeaturesUtil::declare_compatibility( 'custom_order_tables', __FILE__, true );
+		}
+	}
+
 	function wooCommerceNotLoaded(){
 		if ( !current_user_can( 'activate_plugins' ) ) {
 			return;
 		}
 
-		$woocommerce = 'woocommerce/woocommerce.php';
+		/* translators: 1: Strong opening tag, 2: Strong closing tag */
+		$message = sprintf( esc_html__( '%1$sRecent Products Block%2$s needs the %1$sWooCommerce%2$s plugin. Please install and activate WooCommerce to show your products.', 'recent-products-block' ), '<strong>', '</strong>' );
 
-		if ( $this->isPluginInstalled( $woocommerce ) ) {
-			$activationUrl = wp_nonce_url( 'plugins.php?action=activate&plugin=' . $woocommerce . '&plugin_status=all&paged=1&s', 'activate-plugin_' . $woocommerce );
-
-			/* translators: 1: Strong opening tag, 2: Strong closing tag */
-			$message = sprintf( esc_html__( '%1$s WooCommerce Recent Products Block.%2$s requires %1$sWooCommerce%2$s plugin to be active. Please activate WooCommerce to continue.', 'recent-products-block' ), '<strong>', '</strong>' );
-
-			$button_text = esc_html__( 'Activate WooCommerce', 'recent-products-block' );
-		} else {
-			$activationUrl = wp_nonce_url( self_admin_url( 'update.php?action=install-plugin&plugin=woocommerce' ), 'install-plugin_woocommerce' );
-
-			/* translators: 1: Strong opening tag, 2: Strong closing tag */
-			$message = sprintf( esc_html__( '%1$s WooCommerce Recent Products Block.%2$s requires %1$sWooCommerce%2$s plugin to be installed and activated. Please install WooCommerce to continue.', 'recent-products-block' ), '<strong>', '</strong>' );
-
-			$button_text = esc_html__( 'Install WooCommerce', 'recent-products-block' );
-		}
-
-		$button = '<p><a href="'. esc_url( $activationUrl ) . '" class="button-primary">'. esc_html( $button_text ) .'</a></p>';
-
-		printf( '<div class="error"><p>%1$s</p>%2$s</div>', wp_kses_post( $message ), wp_kses_post( $button ) );
+		printf( '<div class="notice notice-error is-dismissible"><p>%s</p></div>', wp_kses_post( $message ) );
 	}
-
-	function isPluginInstalled( $basename ) {
-		if ( !function_exists( 'get_plugins' ) ) {
-			include_once ABSPATH .'/wp-admin/includes/plugin.php';
-		}
-
-		$installedPlugins = get_plugins();
-
-		return isset( $installedPlugins[$basename] );
-	}
-
-
 }
 
 new Recent_Products_Block_Plugin();
 
-    function wrpPluginActionLinks( $links, $file ) {
+    function recent_products_block_action_links( $links, $file ) {
         if ( plugin_basename( __FILE__ ) === $file ) {
             $goProLink = 'https://bplugins.com/products/recent-products-block/pricing/?utm_source=admin&utm_medium=plugins';
 
@@ -136,6 +117,6 @@ new Recent_Products_Block_Plugin();
         return $links;
     }
 
-    add_filter( 'plugin_action_links_' . plugin_basename( __FILE__ ), 'wrpPluginActionLinks', 10, 2 );
+    add_filter( 'plugin_action_links_' . plugin_basename( __FILE__ ), 'recent_products_block_action_links', 10, 2 );
 
     }

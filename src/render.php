@@ -1,4 +1,5 @@
 <?php
+use RecentProductsBlock\Inc\Query;
 use RecentProductsBlock\Inc\Style;
 use RecentProductsBlock\Inc\BlockRenderer;
 
@@ -22,17 +23,8 @@ require_once RECENT_PRODUCTS_BLOCK_DIR_PATH . 'inc/style.php';
 
 // Attributes
 $recent_products_block_c_id                = $attributes['cId'] ?? '';
-$recent_products_block_align               = $attributes['align'] ?? '';
-$recent_products_block_columns             = $attributes['columns'] ?? [
-    'desktop' => 3,
-    'tablet'  => 2,
-    'mobile'  => 1,
-];
-
-$recent_products_block_products_per_page   = $attributes['productsPerPage'] ?? 9;
-$recent_products_block_stock_status        = $attributes['stockStatus'] ?? [];
-$recent_products_block_selected_categories = $attributes['selectedCategories'] ?? [];
-$recent_products_block_options             = $attributes['options'] ?? [];
+$recent_products_block_align               = Query::align( $attributes['align'] ?? '' );
+$recent_products_block_columns             = Query::columns( $attributes['columns'] ?? [] );
 
 
 wp_enqueue_style( 'wrp-recent-products-style' );
@@ -43,13 +35,7 @@ $recent_products_block_class_name       = $attributes['className'] ?? '';
 $recent_products_block_block_class_name = esc_attr( sprintf( 'wp-block-wrp-recent-products %s align%s', $recent_products_block_class_name, $recent_products_block_align ) );
 
 // Fetch products
-$recent_products_block_products = wc_get_products( [
-    'limit'        => $recent_products_block_products_per_page,
-    'orderby'      => 'date',
-    'order'        => 'DESC',
-    'stock_status' => $recent_products_block_stock_status,
-    'category'     => $recent_products_block_selected_categories,
-] );
+$recent_products_block_products = wc_get_products( Query::args( $attributes ) );
 
 // No product message (non-advanced)
 if ( empty( $recent_products_block_products ) ) {

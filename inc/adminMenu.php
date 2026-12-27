@@ -13,6 +13,8 @@ class Recent_Products_Block_Admin {
 		// Shortcode + CPT
 		add_action( 'init', [ $this, 'onInit' ] );
 		add_shortcode( 'wrpb', [ $this, 'onAddShortcode' ] );
+		add_filter( 'rest_wrpb_query', [ $this, 'restListForEditorsOnly' ] );
+		add_filter( 'rest_prepare_wrpb', [ $this, 'restContentForEditorsOnly' ] );
 
 		// Admin columns
 		add_filter( 'manage_wrpb_posts_columns', [ $this, 'managePostsColumns' ], 10 );
@@ -87,7 +89,7 @@ class Recent_Products_Block_Admin {
 		}
 
 		// Reindex for cleanliness
-		$submenu[ $parent ] = array_values( $submenu[ $parent ] );
+		$submenu[ $parent ] = array_values( $submenu[ $parent ] ); // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- Only this plugin's own submenu.
 	}
 
 	public function renderDashboardPage() { ?>
@@ -159,8 +161,37 @@ class Recent_Products_Block_Admin {
 			'capability_type'     => 'page',
 			'supports'            => [ 'title', 'editor' ],
 			'template'            => [ [ 'wrp/recent-products' ] ],
-			'template_lock'       => 'all',
 		] );
+	}
+
+	/**
+	 * The post type is in the REST API for the block editor only: visitors get an empty list.
+	 *
+	 * @param array $args Query arguments.
+	 * @return array
+	 */
+	public function restListForEditorsOnly( $args ) {
+		if ( ! current_user_can( 'edit_posts' ) ) {
+			$args['post__in'] = [ 0 ];
+		}
+
+		return $args;
+	}
+
+	/**
+	 * A visitor who asks for one ShortCode post by its ID does not get its content.
+	 *
+	 * @param WP_REST_Response $response Response.
+	 * @return WP_REST_Response
+	 */
+	public function restContentForEditorsOnly( $response ) {
+		if ( ! current_user_can( 'edit_posts' ) ) {
+			$data = $response->get_data();
+			unset( $data['content'] );
+			$response->set_data( $data );
+		}
+
+		return $response;
 	}
 
 	public function onAddShortcode( $atts ) {
@@ -198,12 +229,17 @@ class Recent_Products_Block_Admin {
 	}
 
 	private function displayContent( $post ) {
-		if ( empty( $post->post_content ) ) {
+		static $rendering = [];
+
+		// A ShortCode post that contains its own shortcode would never end.
+		if ( empty( $post->post_content ) || isset( $rendering[ $post->ID ] ) ) {
 			return '';
 		}
 
+		$rendering[ $post->ID ] = true;
+
 		$old_post        = $GLOBALS['post'] ?? null;
-		$GLOBALS['post'] = $post;
+		$GLOBALS['post'] = $post; // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- Restored below.
 		setup_postdata( $post );
 
 		// Proper render: blocks + WP content pipeline
@@ -211,7 +247,9 @@ class Recent_Products_Block_Admin {
 		$content = apply_filters( 'the_content', $post->post_content );
 
 		wp_reset_postdata();
-		$GLOBALS['post'] = $old_post;
+		$GLOBALS['post'] = $old_post; // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited
+
+		unset( $rendering[ $post->ID ] );
 
 		return $content;
 	}
@@ -230,7 +268,7 @@ class Recent_Products_Block_Admin {
 			?>
 			<div class="bPlAdminShortcode" id="bPlAdminShortcode-<?php echo esc_attr( $post_ID ); ?>">
 				<input readonly value="<?php echo esc_attr( $sc ); ?>" onclick="wrpbCopyShortcode('<?php echo esc_attr( $post_ID ); ?>')">
-				<span class="tooltip"><?php echo esc_html__( 'Copy To Clipboard', 'recent-products-block' ); ?></span>
+				<span class="wrpbTooltip"><?php echo esc_html__( 'Copy To Clipboard', 'recent-products-block' ); ?></span>
 			</div>
 			<?php
 		}
@@ -247,7 +285,10 @@ class Recent_Products_Block_Admin {
 		// Dashboard page assets
 		if ( false !== strpos( $hook, 'recent-products-dashboard' ) ) {
 			wp_enqueue_style( 'wrpb-admin-dashboard', RECENT_PRODUCTS_BLOCK_DIR_URL . 'build/admin-dashboard.css', [], RECENT_PRODUCTS_BLOCK_VERSION );
-			wp_enqueue_script( 'wrpb-admin-dashboard', RECENT_PRODUCTS_BLOCK_DIR_URL . 'build/admin-dashboard.js', [ 'react', 'react-dom','wp-util' ], RECENT_PRODUCTS_BLOCK_VERSION, true );
+
+			// The built list of dependencies, plus wp-util (wp.ajax) for the Settings page.
+			$asset = require RECENT_PRODUCTS_BLOCK_DIR_PATH . 'build/admin-dashboard.asset.php';
+			wp_enqueue_script( 'wrpb-admin-dashboard', RECENT_PRODUCTS_BLOCK_DIR_URL . 'build/admin-dashboard.js', array_merge( $asset['dependencies'], [ 'wp-util' ] ), RECENT_PRODUCTS_BLOCK_VERSION, true );
 			wp_set_script_translations( 'wrpb-admin-dashboard', 'recent-products-block', RECENT_PRODUCTS_BLOCK_DIR_PATH . 'languages' );
 		}
 

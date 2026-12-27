@@ -1,6 +1,13 @@
+const path = require('path');
+const webpack = require('webpack');
 const defaultConfig = require('@wordpress/scripts/config/webpack.config');
 const ESLintPlugin = require('eslint-webpack-plugin');
-const webpack = require('webpack');
+const AssetPhpGuardPlugin = require('./tools/asset-php-guard-plugin');
+const ScopeEditorCssPlugin = require('./tools/scope-editor-css-plugin');
+const StyleOnlyEntryPlugin = require('./tools/style-only-entry-plugin');
+
+const bplTools = path.resolve(__dirname, '../bpl-tools');
+const tool = name => path.resolve(__dirname, 'tools', name);
 
 const plugins = defaultConfig.plugins.filter(p => {
 	if (Object.values(p).length === 2 && Object.values(p)?.[1]['filename'] && Object.values(p)?.[1]['filename'] === '[name]-rtl.css') {
@@ -45,13 +52,58 @@ module.exports = {
 	...defaultConfig,
 	entry: {
 		...defaultConfig.entry(),
+		view: './src/style.scss',
 		'admin-dashboard': './src/admin/dashboard.js',
 		'admin-post': './src/admin/post.js'
-	} ,
+	},
+	resolve: {
+		...defaultConfig.resolve,
+		// bpl-tools (../bpl-tools, outside this folder) finds its packages in this plugin's node_modules first,
+		// so package-lock.json fixes their versions and every build is the same.
+		modules: [path.resolve(__dirname, 'node_modules'), 'node_modules'],
+		alias: {
+			...defaultConfig.resolve?.alias,
+			immer: path.resolve(__dirname, 'node_modules/immer')
+		}
+	},
+	module: {
+		...defaultConfig.module,
+		rules: [
+			...defaultConfig.module.rules,
+			// bpl-tools strings have no text domain: add 'recent-products-block' to each call that lacks one.
+			{
+				test: /\.js$/,
+				include: bplTools,
+				exclude: /node_modules/,
+				enforce: 'pre',
+				use: [tool('add-text-domain-loader.js')]
+			},
+			// The padlock and crown icons stay out of the bundle: nothing in this plugin is locked.
+			{
+				test: /[\\/]utils[\\/]icons\.js$/,
+				include: bplTools,
+				enforce: 'pre',
+				use: [tool('drop-lock-icons-loader.js')]
+			},
+			// Saved colors are checked before the ColorsControl swatches show them.
+			{
+				test: /[\\/]Components[\\/]ColorsControl[\\/]ColorsControl\.js$/,
+				include: bplTools,
+				enforce: 'pre',
+				use: [tool('safe-color-indicator-loader.js')]
+			}
+		]
+	},
 	plugins: [
 		...plugins,
 		new ESLintPlugin(),
-		new RemoveGoogleFontsPlugin()
+		new RemoveGoogleFontsPlugin(),
+		// ABSPATH guard in every generated *.asset.php.
+		new AssetPhpGuardPlugin(),
+		// The global editor rules of bpl-tools scoped to this block; unused rules dropped.
+		new ScopeEditorCssPlugin(),
+		// build/view.css is the front-end stylesheet; there is no front-end script.
+		new StyleOnlyEntryPlugin('view')
 	],
 	optimization: {}
 };

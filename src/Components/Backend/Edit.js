@@ -56,9 +56,13 @@ const PostServerSideRender = ({
 
   // Optional: prune to shrink payload (helps performance and avoids huge requests)
   const cleanAttributes = useMemo(() => {
-    const pruned = pruneEmpty(attributes);
+    // The Customizer adds keys such as __internalWidgetId, which the preview request does not accept.
+    const own = Object.fromEntries(
+      Object.entries(attributes).filter(([key]) => !key.startsWith("__internal")),
+    );
+    const pruned = pruneEmpty(own);
     // If everything was pruned (unlikely), keep original
-    return pruned && typeof pruned === "object" ? pruned : attributes;
+    return pruned && typeof pruned === "object" ? pruned : own;
   }, [attributes]);
 
   useEffect(() => {
@@ -164,12 +168,13 @@ const Edit = (props) => {
 };
 
 export default withSelect((select) => {
+  // The Widgets editor and the Customizer have no post, so "core/editor" may be missing there.
   const editor = select("core/editor");
   const core = select("core");
 
-  const deviceDetect = editor.getDeviceType?.()?.toLowerCase() || "desktop";
-  const CPTType = editor.getCurrentPostType?.();
-  const currentPostId = editor.getCurrentPostId?.();
+  const deviceDetect = editor?.getDeviceType?.()?.toLowerCase() || "desktop";
+  const CPTType = editor?.getCurrentPostType?.();
+  const currentPostId = editor?.getCurrentPostId?.();
 
   const allCategories = core.getEntityRecords("taxonomy", "product_cat", {
     per_page: -1,
