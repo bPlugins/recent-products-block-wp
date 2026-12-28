@@ -11,7 +11,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 if ( ! function_exists( 'wc_get_products' ) ) {
 	// Editor preview only: tell the author why the block is empty. Visitors see nothing.
 	if ( defined( 'REST_REQUEST' ) && REST_REQUEST && current_user_can( 'edit_posts' ) ) {
-		echo '<h3 class="wrpNoProductFound wrpbNoProductFound">' . esc_html__( 'Please activate WooCommerce to show the products.', 'recent-products-block' ) . '</h3>';
+		echo '<h3 class="' . esc_attr( Recent_Products_Block_Legacy::names( 'wrpNoProductFound', 'wrpbNoProductFound' ) ) . '">' . esc_html__( 'Please activate WooCommerce to show the products.', 'recent-products-block' ) . '</h3>';
 	}
 	return;
 }
@@ -39,16 +39,34 @@ $recent_products_block_products = wc_get_products( Query::args( $attributes ) );
 
 // No product message (non-advanced)
 if ( empty( $recent_products_block_products ) ) {
-    echo wp_kses_post( '<h3 class="wrpNoProductFound wrpbNoProductFound">' .
+    echo wp_kses_post( '<h3 class="' . esc_attr( Recent_Products_Block_Legacy::names( 'wrpNoProductFound', 'wrpbNoProductFound' ) ) . '">' .
         esc_html__( 'No product found! Please add some or change query...', 'recent-products-block' ) .
     '</h3>' );
     return;
+}
+
+// Grid classes. A site that used an earlier version also keeps the old names (inc/class-wrp-legacy.php).
+$recent_products_block_grid_classes = [
+	'wrpbRecentProducts',
+	'wrpb-columns-' . $recent_products_block_columns['desktop'],
+	'wrpb-columns-tablet-' . $recent_products_block_columns['tablet'],
+	'wrpb-columns-mobile-' . $recent_products_block_columns['mobile'],
+];
+
+if ( Recent_Products_Block_Legacy::is_legacy() ) {
+	array_unshift(
+		$recent_products_block_grid_classes,
+		'wrpRecentProducts',
+		'columns-' . $recent_products_block_columns['desktop'],
+		'columns-tablet-' . $recent_products_block_columns['tablet'],
+		'columns-mobile-' . $recent_products_block_columns['mobile']
+	);
 }
 ?>
 
 <div
     class="<?php echo esc_attr( $recent_products_block_block_class_name ); ?>"
-    id="wrpRecentProducts-<?php echo esc_attr( $recent_products_block_c_id ); ?>"
+    id="<?php echo esc_attr( Recent_Products_Block_Legacy::id_prefix() . $recent_products_block_c_id ); ?>"
 
     
 >
@@ -65,15 +83,8 @@ if ( empty( $recent_products_block_products ) ) {
     
 
     <!-- PRODUCTS GRID -->
-    <?php // The old class names stay next to the prefixed ones: sites use them in their own CSS. ?>
-    <div class="wrpRecentProducts
-        columns-<?php echo esc_attr( $recent_products_block_columns['desktop'] ); ?>
-        columns-tablet-<?php echo esc_attr( $recent_products_block_columns['tablet'] ); ?>
-        columns-mobile-<?php echo esc_attr( $recent_products_block_columns['mobile'] ); ?>
-        wrpbRecentProducts
-        wrpb-columns-<?php echo esc_attr( $recent_products_block_columns['desktop'] ); ?>
-        wrpb-columns-tablet-<?php echo esc_attr( $recent_products_block_columns['tablet'] ); ?>
-        wrpb-columns-mobile-<?php echo esc_attr( $recent_products_block_columns['mobile'] ); ?>">
+    <?php // Sites that used an earlier version also keep the old class names: inc/class-wrp-legacy.php. ?>
+    <div class="<?php echo esc_attr( implode( ' ', $recent_products_block_grid_classes ) ); ?>">
 
         <?php
         $recent_products_block_allowed_html = array_merge( wp_kses_allowed_html( 'post' ), [

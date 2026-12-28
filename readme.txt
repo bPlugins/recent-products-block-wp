@@ -114,7 +114,8 @@ https://wordpress.org/support/plugin/recent-products-block/
 * New: "Load Google Fonts" setting, off by default.
 * Updated: Other blocks can be added to a ShortCode.
 * Updated: The dashboard no longer loads prices or demos from other sites. Demos open in a new tab.
-* Updated: Prefixed class names next to the old ones, so custom CSS keeps working.
+* Updated: Prefixed class names. Sites that update also keep the old ones, so custom CSS keeps working.
+* Fixed: Contributors and Authors can choose categories in the block settings.
 * Updated: The category selector works with the keyboard.
 * Updated: Compatible with WooCommerce High-Performance Order Storage.
 * Removed: Freemius opt-in, promotional banner, Black Friday deal page and Our Plugins page.
@@ -168,18 +169,20 @@ Facebook terms: https://www.facebook.com/terms.php - Privacy: https://www.facebo
 
 The JavaScript and CSS in the `build` folder are compiled from human-readable source code that is not in the plugin zip. It is public:
 
-* Plugin source: https://github.com/bPlugins/recent-products-block-wp (tag 2.0.7-wporg)
+* Plugin source: https://github.com/bPlugins/recent-products-block-wp (tag 2.0.7-wporg-2)
 * bpl-tools, the component library shared by bPlugins plugins: https://github.com/bPlugins/bpl-tools (tag v3.1.2)
 
 To build (Node.js 20 or newer):
 
 1. Place the two repositories side by side in the same parent folder, named `recent-products-block/` and `bpl-tools/`:
-`git clone --branch 2.0.7-wporg https://github.com/bPlugins/recent-products-block-wp recent-products-block`
+`git clone --branch 2.0.7-wporg-2 https://github.com/bPlugins/recent-products-block-wp recent-products-block`
 `git clone --branch v3.1.2 https://github.com/bPlugins/bpl-tools bpl-tools`
 2. In `bpl-tools/`: `npm install`
 3. In `recent-products-block/`: `npm ci && npm run build`
 
 The source is in `src/` and the build helpers are in `tools/`.
+
+Earlier versions: 2.0.4, 2.0.5 and 2.0.6 have tags of the same name. Their WordPress.org copies differ from the tagged commits only in the "Tested up to" line of `index.php` and in `readme.txt`. Versions before 2.0.4 are older than the repository.
 
 Bundled third-party code:
 

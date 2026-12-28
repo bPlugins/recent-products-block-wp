@@ -71,6 +71,7 @@ function recent_products_block_uninstall_site() {
 	}
 
 	delete_option( 'wrpb_cleanup_version' );
+	delete_option( 'wrpb_legacy_classes' );
 	delete_option( 'wrpb_settings' );
 	delete_option( 'wrpbDeleteDataOnUninstall' );
 }

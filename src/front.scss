@@ -1,0 +1,14 @@
+@use './products' as *;
+
+// build/front.css: the stylesheet on new installations. Prefixed class names only.
+
+@include columns('.wrpbRecentProducts', 'wrpb-');
+
+.wrpbNoProductFound {
+	@include no-product;
+}
+
+.wp-block-wrp-recent-products {
+	@include products('.wrpbRecentProducts', '.wrpbProduct', '.wrpbProductImg', '.wrpbProductDetails', '.wrpbTitle', '.wrpbRating', '.wrpbPrice', '.wrpbCart', '.wrpbOnSale');
+	@include buttons;
+}

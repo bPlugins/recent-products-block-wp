@@ -53,6 +53,7 @@ module.exports = {
 	...defaultConfig,
 	entry: {
 		...defaultConfig.entry(),
+		front: './src/front.scss',
 		view: './src/style.scss',
 		'admin-dashboard': './src/admin/dashboard.js',
 		'admin-post': './src/admin/post.js'
@@ -79,7 +80,7 @@ module.exports = {
 				enforce: 'pre',
 				use: [tool('add-text-domain-loader.js')]
 			},
-			// The padlock and crown icons stay out of the bundle: nothing in this plugin is locked.
+			// The padlock, key and crown icons stay out of the bundle: nothing in this plugin is locked.
 			{
 				test: /[\\/]utils[\\/]icons\.js$/,
 				include: bplTools,
@@ -112,7 +113,8 @@ module.exports = {
 		new ScopeEditorCssPlugin(),
 		// bpl-tools class names get this plugin's prefix, in the scripts and the styles together.
 		new PrefixClassesPlugin(),
-		// build/view.css is the front-end stylesheet; there is no front-end script.
+		// build/front.css and build/view.css are the front-end stylesheets; there is no front-end script.
+		new StyleOnlyEntryPlugin('front'),
 		new StyleOnlyEntryPlugin('view')
 	],
 	optimization: {}

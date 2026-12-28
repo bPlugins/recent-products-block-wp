@@ -50,11 +50,14 @@ if ( ! $recent_products_block_pro_active ) {
          define( 'RECENT_PRODUCTS_BLOCK_DIR_URL', plugin_dir_url( __FILE__ ) );
          define( 'RECENT_PRODUCTS_BLOCK_DIR_PATH', plugin_dir_path( __FILE__ ) );
 
+		require_once RECENT_PRODUCTS_BLOCK_DIR_PATH . 'inc/class-wrp-legacy.php';
 		require_once RECENT_PRODUCTS_BLOCK_DIR_PATH . 'inc/BlockRenderer.php';
         require_once RECENT_PRODUCTS_BLOCK_DIR_PATH . 'inc/class-wrp-query.php';
         require_once RECENT_PRODUCTS_BLOCK_DIR_PATH . 'inc/adminMenu.php';
         require_once RECENT_PRODUCTS_BLOCK_DIR_PATH . 'inc/class-wrp-cleanup.php';
         require_once RECENT_PRODUCTS_BLOCK_DIR_PATH . 'inc/class-wrp-settings.php';
+
+		register_activation_hook( __FILE__, [ 'Recent_Products_Block_Legacy', 'on_activation' ] );
        
 
 

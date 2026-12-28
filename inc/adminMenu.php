@@ -286,9 +286,9 @@ class Recent_Products_Block_Admin {
 		if ( false !== strpos( $hook, 'recent-products-dashboard' ) ) {
 			wp_enqueue_style( 'wrpb-admin-dashboard', RECENT_PRODUCTS_BLOCK_DIR_URL . 'build/admin-dashboard.css', [], RECENT_PRODUCTS_BLOCK_VERSION );
 
-			// The built list of dependencies, plus wp-util (wp.ajax) for the Settings page.
+			// The built list of dependencies, plus wp-util (wp.ajax) for the Settings page and wp-core-data for the greeting.
 			$asset = require RECENT_PRODUCTS_BLOCK_DIR_PATH . 'build/admin-dashboard.asset.php';
-			wp_enqueue_script( 'wrpb-admin-dashboard', RECENT_PRODUCTS_BLOCK_DIR_URL . 'build/admin-dashboard.js', array_merge( $asset['dependencies'], [ 'wp-util' ] ), RECENT_PRODUCTS_BLOCK_VERSION, true );
+			wp_enqueue_script( 'wrpb-admin-dashboard', RECENT_PRODUCTS_BLOCK_DIR_URL . 'build/admin-dashboard.js', array_merge( $asset['dependencies'], [ 'wp-util', 'wp-core-data' ] ), RECENT_PRODUCTS_BLOCK_VERSION, true );
 			wp_set_script_translations( 'wrpb-admin-dashboard', 'recent-products-block', RECENT_PRODUCTS_BLOCK_DIR_PATH . 'languages' );
 		}
 

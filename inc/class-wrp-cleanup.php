@@ -40,6 +40,27 @@ class Recent_Products_Block_Cleanup {
 	}
 
 	/**
+	 * Whether version 2.0.6 or earlier left the data described above on this site.
+	 *
+	 * @return bool
+	 */
+	public static function has_old_data() {
+		if ( false !== get_option( self::SLUG . '-redirect' ) ) {
+			return true;
+		}
+
+		$accounts = get_option( 'fs_lite_accounts' );
+
+		foreach ( is_array( $accounts ) ? $accounts : [] as $section => $entries ) {
+			if ( 'users' !== $section && is_array( $entries ) && isset( $entries[ self::SLUG ] ) ) {
+				return true;
+			}
+		}
+
+		return false;
+	}
+
+	/**
 	 * Runs once per site, for an administrator on a normal wp-admin page.
 	 *
 	 * @return void

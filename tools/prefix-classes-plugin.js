@@ -7,7 +7,10 @@
  *
  * The script and the stylesheet of an entry are rewritten together, so markup, styles and lookups such as
  * querySelectorAll('.bPlPanelBody') always agree. Only names starting with bPl/bpl and a capital letter are
- * touched: "bPlugins", `--bpl-*` variables and `bpl-*` ids stay.
+ * touched: "bPlugins" and `bpl-*` ids stay.
+ *
+ * The dashboard's CSS variables are renamed the same way: `--bpl-dashboard-*` -> `--wrpb-dashboard-*`,
+ * `--accent` -> `--wrpb-accent` (the script sets that one on the demo cards).
  *
  * Runs after minification and after ScopeEditorCssPlugin, which works with the bpl-tools names.
  */
@@ -19,9 +22,11 @@ const SPACING_CSS = /\.(m[tblr]\d+)(?![\w-])/g;
 const CLASS_STRING = /(className(?::|:\w+=|=))"([^"]*)"/g;
 const SPACING = /(^|\s)(m[tblr]\d+)(?=\s|$)/g;
 
-const prefixJs = (js) => js.replace(CLASS_STRING, (all, start, names) => `${start}"${names.replace(SPACING, '$1wrpb-$2')}"`).replace(NAME, 'wrpb');
+const VARIABLE = /--(?:bpl-(?=dashboard-)|(?=accent(?![\w-])))/g;
 
-const prefixCss = (css) => css.replace(SPACING_CSS, '.wrpb-$1').replace(NAME, 'wrpb');
+const prefixJs = (js) => js.replace(VARIABLE, '--wrpb-').replace(CLASS_STRING, (all, start, names) => `${start}"${names.replace(SPACING, '$1wrpb-$2')}"`).replace(NAME, 'wrpb');
+
+const prefixCss = (css) => css.replace(VARIABLE, '--wrpb-').replace(SPACING_CSS, '.wrpb-$1').replace(NAME, 'wrpb');
 
 class PrefixClassesPlugin {
 	apply(compiler) {

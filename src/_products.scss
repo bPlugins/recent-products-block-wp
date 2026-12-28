@@ -1,0 +1,204 @@
+// Front-end rules of the block, as mixins that take the class names.
+// style.scss prints them for the old and the prefixed names, front.scss for the prefixed names only.
+
+// Columns. :where() keeps these rules inside the block without making them stronger, so custom CSS still wins.
+@mixin columns($wrapper, $prefix) {
+	$grid: ':where(.wp-block-wrp-recent-products #{$wrapper})';
+
+	@for $i from 1 through 12 {
+		#{$grid}.#{$prefix}columns-#{$i} {
+			grid-template-columns: repeat(#{$i}, 1fr);
+		}
+	}
+
+	@media (max-width: 1024px) {
+		@for $i from 1 through 12 {
+			#{$grid}.#{$prefix}columns-tablet-#{$i} {
+				grid-template-columns: repeat(#{$i}, 1fr);
+			}
+		}
+	}
+
+	@media (max-width: 640px) {
+		@for $i from 1 through 12 {
+			#{$grid}.#{$prefix}columns-mobile-#{$i} {
+				grid-template-columns: repeat(#{$i}, 1fr);
+			}
+		}
+	}
+}
+
+@mixin no-product {
+	color: red !important;
+	text-align: center;
+}
+
+// WooCommerce Recent Products
+@mixin products($wrapper, $product, $img, $details, $title, $rating, $price, $cart, $sale) {
+	#{$wrapper} {
+		display: grid;
+
+		#{$product} {
+			position: relative;
+		}
+
+		#{$img} {
+			margin: 0;
+			margin-bottom: 10px;
+			overflow: hidden;
+
+			img {
+				width: 100%;
+				max-width: 100%;
+				height: auto;
+			}
+		}
+
+		#{$details} {
+			padding: 0 10px;
+		}
+
+		#{$title} {
+			margin: 0;
+			margin-bottom: 10px;
+
+			a {
+				text-decoration: none;
+				color: inherit;
+			}
+		}
+
+		#{$rating} {
+			margin-bottom: 10px;
+
+			.star-rating {
+				font-family: star;
+				font-size: .857em;
+				line-height: 1.618;
+				width: 5.25em;
+				height: 1.618em;
+				display: inline-block;
+				position: relative;
+				overflow: hidden;
+
+				&::before,
+				span::before {
+					content: "\53\53\53\53\53";
+					position: absolute;
+					top: 0;
+					left: 0;
+					right: 0;
+				}
+
+				&::before {
+					opacity: 0.5;
+					color: #aaa;
+					white-space: nowrap;
+				}
+
+				span {
+					position: absolute;
+					top: 0;
+					left: 0;
+					right: 0;
+					overflow: hidden;
+					padding-top: 1.618em;
+
+					&::before {
+						color: inherit;
+						white-space: nowrap;
+					}
+				}
+			}
+		}
+
+		#{$price} {
+			margin: 0;
+			margin-bottom: 12px;
+		}
+
+		#{$cart} {
+			display: flex;
+			align-items: center;
+			flex-wrap: wrap;
+			gap: 15px;
+
+			a {
+				text-decoration: none;
+				white-space: initial;
+			}
+
+			.button {
+				line-height: initial;
+				padding: 12px 20px;
+			}
+
+			.added_to_cart {
+				font-size: 15px;
+				font-weight: 600;
+				text-transform: uppercase;
+			}
+		}
+
+		#{$sale} {
+			font-size: 15px;
+			font-weight: 600;
+			width: 45px;
+			height: 45px;
+			position: absolute;
+			top: -5px;
+			right: -5px;
+			display: inline-flex;
+			align-items: center;
+			justify-content: center;
+			border-radius: 50%;
+		}
+
+		.screen-reader-text {
+			border: 0;
+			clip: rect(1px, 1px, 1px, 1px);
+			clip-path: inset(50%);
+			height: 1px;
+			margin: -1px;
+			overflow: hidden;
+			padding: 0;
+			position: absolute;
+			width: 1px;
+			word-wrap: normal !important;
+
+			&:focus {
+				background-color: #eee;
+				clip: auto !important;
+				clip-path: none;
+				color: #444;
+				display: block;
+				font-size: 1em;
+				height: auto;
+				left: 5px;
+				line-height: normal;
+				padding: 15px 23px 14px;
+				text-decoration: none;
+				top: 5px;
+				width: auto;
+				z-index: 100000;
+				/* Above WP toolbar. */
+			}
+		}
+	}
+}
+
+@mixin buttons {
+	button{
+		padding: 0px;
+		margin: 0px;
+		font-size: 0.875rem;
+		border: none;
+		outline: none;
+		a{
+			text-decoration: none;
+			outline: none;
+			border: none;
+			box-shadow: none;
+		}
+	}
+}

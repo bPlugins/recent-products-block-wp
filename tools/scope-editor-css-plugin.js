@@ -17,11 +17,17 @@
  * build/admin-dashboard.js for admin-dashboard.css). So a class this plugin or a bpl-tools component it uses
  * renders is always kept, also when a later change starts using it.
  *
+ * Dashboard rules for parts that need data this plugin does not have are dropped although the script mentions
+ * them (NO_DATA): the video links need a `video` in src/admin/utils/data.js, the billing switch a plan with more
+ * than one billing cycle. The build fails if that data is ever added, so the rules cannot go missing.
+ *
  * Keyframes that no rule and no script names are dropped too. `.added_to_cart` is dropped from index.css only:
  * WooCommerce adds that link after a click in the shop, never in the editor preview. view.css keeps it.
  *
  * Runs after minification.
  */
+const fs = require('fs');
+const path = require('path');
 const postcss = require('postcss');
 
 const BLOCK_WRAPPER = '.wp-block-wrp-recent-products';
@@ -30,6 +36,17 @@ const UTILITY = /^\.(gap|mt|mb|ml|mr)\d+$/;
 
 // Classes that may be unused; each is kept if the bundle mentions it (see above).
 const CANDIDATE = /\.(CalendarDay\w*|DayPickerNavigation\w*|helpItem|helpTooltip|rateUs|bPlAutoTab|bPlToolbar|bPlColorPopover|bPlCustomPopover\w*|flex[1-6]|onSale|bPlNowEditing|gap\d+|m[tblr]\d+|dangerBadge|bPlVideoModal\w*|closeModal|settingsStatus\w*|dangerZone|isArmed|settingsCardBody|cleanup\w*|settingsWarn|settingsConfirmModal|confirm\w*|pricingLicense\w*|pricingMultiPlanFeatures|pricingFeatureCheck|pricingLoadingSpinner|bPlDashboardPricingLoading|bPlDashboardFeatureCompareLoading|fcSpinner|bPlDashboardButtons|bPlDashboardContainer|bPlDashboardDemosGallery|bPlInspectorInfo|bPlMediaArea\w*|bPlMediaPlaceholder\w*|bPlUrlInput\w*|badge|bplItemTitle|addItem|itemAction|removeItem|duplicateItem|mini)(?![\w-])/g;
+
+const NO_DATA = /\.(playBtn|bannerCaption|videoBtn|pricingCycle(Wrap)?|fcCycle(Wrap)?)(?![\w-])/;
+
+const checkNoData = () => {
+	const utils = path.resolve(__dirname, '../src/admin/utils');
+	const cycles = new Set(fs.readFileSync(path.join(utils, 'product-23056.json'), 'utf8').match(/"(monthly|annual|lifetime)"\s*:/g));
+
+	if (/\bvideo\b/.test(fs.readFileSync(path.join(utils, 'data.js'), 'utf8')) || cycles.size > 1) {
+		throw new Error('ScopeEditorCssPlugin: the dashboard data has a video or a second billing cycle now. Remove its classes from NO_DATA.');
+	}
+};
 
 const FILES = { 'index.css': 'index.js', 'index-rtl.css': 'index.js', 'admin-dashboard.css': 'admin-dashboard.js', 'dashboard-rtl.css': 'admin-dashboard.js' };
 
@@ -49,7 +66,7 @@ const editorSelector = (js) => (sel) => {
 	return s;
 };
 
-const dashboardSelector = (js) => (sel) => (isUnused(sel, js) ? null : sel.trim());
+const dashboardSelector = (js) => (sel) => (NO_DATA.test(sel) || isUnused(sel, js) ? null : sel.trim());
 
 const rewriteCss = (css, map, js) => {
 	const root = postcss.parse(css);
@@ -69,6 +86,7 @@ const rewriteCss = (css, map, js) => {
 
 class ScopeEditorCssPlugin {
 	apply(compiler) {
+		checkNoData();
 		const { Compilation, sources } = compiler.webpack;
 		compiler.hooks.thisCompilation.tap('ScopeEditorCssPlugin', (compilation) => {
 			compilation.hooks.processAssets.tap(

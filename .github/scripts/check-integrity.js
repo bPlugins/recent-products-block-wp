@@ -23,7 +23,7 @@ if (!isDeepStrictEqual(JSON.parse(read('src/block.json')), JSON.parse(read('buil
 // build files that PHP / block.json load
 const required = [
 	'build/index.js', 'build/index.css', 'build/index.asset.php',
-	'build/view.css',
+	'build/view.css', 'build/front.css',
 	'build/admin-dashboard.js', 'build/admin-dashboard.css', 'build/admin-dashboard.asset.php',
 	'build/admin-post.js', 'build/admin-post.css', 'build/admin-post.asset.php',
 	'build/block.json', 'uninstall.php',

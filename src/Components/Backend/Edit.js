@@ -179,6 +179,8 @@ export default withSelect((select) => {
 
   const allCategories = core.getEntityRecords("taxonomy", "product_cat", {
     per_page: -1,
+    // Contributors and Authors may not read categories in the default "edit" context.
+    context: "view",
   });
 
   return {

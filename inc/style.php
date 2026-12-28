@@ -53,7 +53,7 @@ class Style{
 		// Generate Styles
 		$recent_products_block_styles = new Recent_Products_Block_Style_Generator();
 
-		$mainSl = "#wrpRecentProducts-$recent_products_block_c_id";
+		$mainSl = '#' . \Recent_Products_Block_Legacy::id_prefix() . $recent_products_block_c_id;
 		$wrpRecentProductsSl = "$mainSl .wrpbRecentProducts";
 		// wrpRecentProducts 
 		$productSl = "$mainSl .wrpbProduct";
