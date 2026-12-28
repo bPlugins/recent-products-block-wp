@@ -1,45 +1,54 @@
 $primaryColor: #4527a4;
 
+// Every rule exists for the old class names and for the prefixed ones. The markup prints both. A page kept by a
+// page cache from before the update has only the old names, so removing them here would break its layout.
+
 // Columns. :where() keeps these rules inside the block without making them stronger, so custom CSS still wins.
-$grid: ':where(.wp-block-wrp-recent-products .wrpRecentProducts)';
+@mixin columns($wrapper, $prefix) {
+	$grid: ':where(.wp-block-wrp-recent-products #{$wrapper})';
 
-@for $i from 1 through 12 {
-	#{$grid}.columns-#{$i} {
-		grid-template-columns: repeat(#{$i}, 1fr);
-	}
-}
-
-@media (max-width: 1024px) {
 	@for $i from 1 through 12 {
-		#{$grid}.columns-tablet-#{$i} {
+		#{$grid}.#{$prefix}columns-#{$i} {
 			grid-template-columns: repeat(#{$i}, 1fr);
+		}
+	}
+
+	@media (max-width: 1024px) {
+		@for $i from 1 through 12 {
+			#{$grid}.#{$prefix}columns-tablet-#{$i} {
+				grid-template-columns: repeat(#{$i}, 1fr);
+			}
+		}
+	}
+
+	@media (max-width: 640px) {
+		@for $i from 1 through 12 {
+			#{$grid}.#{$prefix}columns-mobile-#{$i} {
+				grid-template-columns: repeat(#{$i}, 1fr);
+			}
 		}
 	}
 }
 
-@media (max-width: 640px) {
-	@for $i from 1 through 12 {
-		#{$grid}.columns-mobile-#{$i} {
-			grid-template-columns: repeat(#{$i}, 1fr);
-		}
-	}
-}
+@include columns('.wrpRecentProducts', '');
+@include columns('.wrpbRecentProducts', 'wrpb-');
 
-.wrpNoProductFound {
+.wrpNoProductFound,
+.wrpbNoProductFound {
 	color: red !important;
 	text-align: center;
 }
 
 // WooCommerce Recent Products
-.wp-block-wrp-recent-products {
-	.wrpRecentProducts {
+@mixin products($wrapper, $product, $img, $details, $title, $rating, $price, $cart, $sale) {
+	#{$wrapper} {
 		display: grid;
 
-		.wrpProduct {
+		#{$product} {
 			position: relative;
 		}
 
-		.wrpProductImg {
+		#{$img} {
 			margin: 0;
 			margin-bottom: 10px;
 			overflow: hidden;
@@ -51,11 +60,11 @@ $grid: ':where(.wp-block-wrp-recent-products .wrpRecentProducts)';
 			}
 		}
 
-		.wrpProductDetails {
+		#{$details} {
 			padding: 0 10px;
 		}
 
-		.productTitle {
+		#{$title} {
 			margin: 0;
 			margin-bottom: 10px;
 
@@ -65,7 +74,7 @@ $grid: ':where(.wp-block-wrp-recent-products .wrpRecentProducts)';
 			}
 		}
 
-		.productRating {
+		#{$rating} {
 			margin-bottom: 10px;
 
 			.star-rating {
@@ -109,12 +118,12 @@ $grid: ':where(.wp-block-wrp-recent-products .wrpRecentProducts)';
 			}
 		}
 
-		.productPrice {
+		#{$price} {
 			margin: 0;
 			margin-bottom: 12px;
 		}
 
-		.productAddToCartArea {
+		#{$cart} {
 			display: flex;
 			align-items: center;
 			flex-wrap: wrap;
@@ -137,7 +146,7 @@ $grid: ':where(.wp-block-wrp-recent-products .wrpRecentProducts)';
 			}
 		}
 
-		.productOnSale {
+		#{$sale} {
 			font-size: 15px;
 			font-weight: 600;
 			width: 45px;
@@ -182,6 +191,12 @@ $grid: ':where(.wp-block-wrp-recent-products .wrpRecentProducts)';
 			}
 		}
 	}
+}
+
+.wp-block-wrp-recent-products {
+	@include products('.wrpRecentProducts', '.wrpProduct', '.wrpProductImg', '.wrpProductDetails', '.productTitle', '.productRating', '.productPrice', '.productAddToCartArea', '.productOnSale');
+	@include products('.wrpbRecentProducts', '.wrpbProduct', '.wrpbProductImg', '.wrpbProductDetails', '.wrpbTitle', '.wrpbRating', '.wrpbPrice', '.wrpbCart', '.wrpbOnSale');
+
 button{
 	padding: 0px;
 	margin: 0px;

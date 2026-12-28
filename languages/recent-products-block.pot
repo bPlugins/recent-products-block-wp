@@ -1526,3 +1526,13 @@ msgstr ""
 msgctxt "block keyword"
 msgid "latest products"
 msgstr ""
+
+#. translators: %s: Category name.
+#: build/index.js:1
+#, js-format
+msgid "Remove %s"
+msgstr ""
+
+#: build/index.js:1
+msgid "Search categories"
+msgstr ""

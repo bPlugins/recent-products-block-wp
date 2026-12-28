@@ -3,6 +3,7 @@ const webpack = require('webpack');
 const defaultConfig = require('@wordpress/scripts/config/webpack.config');
 const ESLintPlugin = require('eslint-webpack-plugin');
 const AssetPhpGuardPlugin = require('./tools/asset-php-guard-plugin');
+const PrefixClassesPlugin = require('./tools/prefix-classes-plugin');
 const ScopeEditorCssPlugin = require('./tools/scope-editor-css-plugin');
 const StyleOnlyEntryPlugin = require('./tools/style-only-entry-plugin');
 
@@ -85,6 +86,13 @@ module.exports = {
 				enforce: 'pre',
 				use: [tool('drop-lock-icons-loader.js')]
 			},
+			// A method that fetches a URL and that nothing calls.
+			{
+				test: /[\\/]utils[\\/]common\.js$/,
+				include: bplTools,
+				enforce: 'pre',
+				use: [tool('drop-unused-code-loader.js')]
+			},
 			// Saved colors are checked before the ColorsControl swatches show them.
 			{
 				test: /[\\/]Components[\\/]ColorsControl[\\/]ColorsControl\.js$/,
@@ -102,6 +110,8 @@ module.exports = {
 		new AssetPhpGuardPlugin(),
 		// The global editor rules of bpl-tools scoped to this block; unused rules dropped.
 		new ScopeEditorCssPlugin(),
+		// bpl-tools class names get this plugin's prefix, in the scripts and the styles together.
+		new PrefixClassesPlugin(),
 		// build/view.css is the front-end stylesheet; there is no front-end script.
 		new StyleOnlyEntryPlugin('view')
 	],

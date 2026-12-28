@@ -27,7 +27,7 @@ The plugin integrates seamlessly with the WordPress Gutenberg editor and provide
 
 * Shortcode support.
 * Product query options.
-* Filter products by category, stock status, and more.
+* Filter products by category and stock status.
 * Responsive column settings for desktop, tablet, and mobile.
 * Custom column and row gap controls.
 * Show or hide product elements such as image, title, rating, price, and add to cart button.
@@ -114,6 +114,8 @@ https://wordpress.org/support/plugin/recent-products-block/
 * New: "Load Google Fonts" setting, off by default.
 * Updated: Other blocks can be added to a ShortCode.
 * Updated: The dashboard no longer loads prices or demos from other sites. Demos open in a new tab.
+* Updated: Prefixed class names next to the old ones, so custom CSS keeps working.
+* Updated: The category selector works with the keyboard.
 * Updated: Compatible with WooCommerce High-Performance Order Storage.
 * Removed: Freemius opt-in, promotional banner, Black Friday deal page and Our Plugins page.
 
@@ -157,7 +159,7 @@ Only when an administrator clicks a buy button on the plugin's Pricing or Featur
 Terms: https://freemius.com/terms/ - Privacy: https://freemius.com/privacy/
 
 = bPlugins demo and support pages =
-The demo, documentation, support and community links in the dashboard, the Plugins screen and the block settings open pages on bblockswp.com, bplugins.com, wordpress.org and facebook.com in the browser when an administrator or editor clicks them. As with any link, the opened site receives the browser's IP address and details. Nothing is loaded from these sites before a click.
+The demo, documentation, support and community links in the dashboard, the Plugins screen and the block settings open pages on bblockswp.com, bplugins.com, wordpress.org and facebook.com in the browser when a user who can edit posts (block settings) or an administrator (dashboard, Plugins screen) clicks them. As with any link, the opened site receives the browser's IP address and details. Nothing is loaded from these sites before a click.
 Terms: https://bplugins.com/terms-of-service/ - Privacy: https://bplugins.com/privacy-policy/
 Facebook terms: https://www.facebook.com/terms.php - Privacy: https://www.facebook.com/privacy/policy/
 
@@ -166,13 +168,13 @@ Facebook terms: https://www.facebook.com/terms.php - Privacy: https://www.facebo
 
 The JavaScript and CSS in the `build` folder are compiled from human-readable source code that is not in the plugin zip. It is public:
 
-* Plugin source: https://github.com/bPlugins/recent-products-block-wp (tag 2.0.7)
+* Plugin source: https://github.com/bPlugins/recent-products-block-wp (tag 2.0.7-wporg)
 * bpl-tools, the component library shared by bPlugins plugins: https://github.com/bPlugins/bpl-tools (tag v3.1.2)
 
 To build (Node.js 20 or newer):
 
 1. Place the two repositories side by side in the same parent folder, named `recent-products-block/` and `bpl-tools/`:
-`git clone --branch 2.0.7 https://github.com/bPlugins/recent-products-block-wp recent-products-block`
+`git clone --branch 2.0.7-wporg https://github.com/bPlugins/recent-products-block-wp recent-products-block`
 `git clone --branch v3.1.2 https://github.com/bPlugins/bpl-tools bpl-tools`
 2. In `bpl-tools/`: `npm install`
 3. In `recent-products-block/`: `npm ci && npm run build`
@@ -184,7 +186,3 @@ Bundled third-party code:
 * bpl-tools v3.1.2 (bPlugins), GPL-2.0-or-later: https://github.com/bPlugins/bpl-tools
 * React Router 7.18.8, MIT: https://github.com/remix-run/react-router
 * Immer 11.2.26, MIT: https://github.com/immerjs/immer
-* SelectPure 0.6.3, MIT: https://www.npmjs.com/package/select-pure
-* DOMPurify 3.5.2, MPL-2.0 or Apache-2.0: https://github.com/cure53/DOMPurify
-* cookie, MIT: https://github.com/jshttp/cookie
-* set-cookie-parser, MIT: https://github.com/nfriedly/set-cookie-parser

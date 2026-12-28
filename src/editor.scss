@@ -1,7 +1,7 @@
 $primaryColor: #4527a4;
 $secondaryColor: #8344c5;
 
-.wrpLoader {
+.wrpbLoader {
 	min-height: 30px;
 	position: relative;
 
@@ -13,7 +13,7 @@ $secondaryColor: #8344c5;
 	}
 }
 
-.wrpLoading {
+.wrpbLoading {
 	color: $primaryColor !important;
 	font-size: 21px !important;
 	font-weight: bold !important;
@@ -40,4 +40,9 @@ svg.wrpbBlockIcon {
 .block-editor-autocompleters__block.is-selected svg.wrpbBlockIcon,
 .block-editor-list-view-leaf.is-selected svg.wrpbBlockIcon {
 	fill: #fff !important;
+}
+
+// Space between the block description and the tabs.
+.wrpbSettings {
+	margin-top: 12px;
 }

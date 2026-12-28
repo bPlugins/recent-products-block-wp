@@ -17,6 +17,9 @@
  * build/admin-dashboard.js for admin-dashboard.css). So a class this plugin or a bpl-tools component it uses
  * renders is always kept, also when a later change starts using it.
  *
+ * Keyframes that no rule and no script names are dropped too. `.added_to_cart` is dropped from index.css only:
+ * WooCommerce adds that link after a click in the shop, never in the editor preview. view.css keeps it.
+ *
  * Runs after minification.
  */
 const postcss = require('postcss');
@@ -26,7 +29,7 @@ const INSIDE = ':where(.bPlTabPanel,.bPlDropdownPopover)';
 const UTILITY = /^\.(gap|mt|mb|ml|mr)\d+$/;
 
 // Classes that may be unused; each is kept if the bundle mentions it (see above).
-const CANDIDATE = /\.(CalendarDay\w*|DayPickerNavigation\w*|helpItem|helpTooltip|rateUs|bPlAutoTab|bPlToolbar|bPlColorPopover|bPlCustomPopover\w*|flex[1-6]|onSale|bPlNowEditing|gap\d+|m[tblr]\d+|dangerBadge|bPlVideoModal\w*|closeModal|settingsStatus\w*|dangerZone|isArmed|settingsCardBody|cleanup\w*|settingsWarn|settingsConfirmModal|confirm\w*|pricingLicense\w*|pricingMultiPlanFeatures|pricingFeatureCheck|pricingLoadingSpinner|bPlDashboardPricingLoading|bPlDashboardFeatureCompareLoading|fcSpinner|bPlDashboardButtons|bPlDashboardContainer|bPlDashboardDemosGallery|bPlInspectorInfo|bPlMediaArea\w*|bPlMediaPlaceholder\w*|bPlUrlInput\w*|badge|bplItemTitle|addItem|itemAction|removeItem|duplicateItem)(?![\w-])/g;
+const CANDIDATE = /\.(CalendarDay\w*|DayPickerNavigation\w*|helpItem|helpTooltip|rateUs|bPlAutoTab|bPlToolbar|bPlColorPopover|bPlCustomPopover\w*|flex[1-6]|onSale|bPlNowEditing|gap\d+|m[tblr]\d+|dangerBadge|bPlVideoModal\w*|closeModal|settingsStatus\w*|dangerZone|isArmed|settingsCardBody|cleanup\w*|settingsWarn|settingsConfirmModal|confirm\w*|pricingLicense\w*|pricingMultiPlanFeatures|pricingFeatureCheck|pricingLoadingSpinner|bPlDashboardPricingLoading|bPlDashboardFeatureCompareLoading|fcSpinner|bPlDashboardButtons|bPlDashboardContainer|bPlDashboardDemosGallery|bPlInspectorInfo|bPlMediaArea\w*|bPlMediaPlaceholder\w*|bPlUrlInput\w*|badge|bplItemTitle|addItem|itemAction|removeItem|duplicateItem|mini)(?![\w-])/g;
 
 const FILES = { 'index.css': 'index.js', 'index-rtl.css': 'index.js', 'admin-dashboard.css': 'admin-dashboard.js', 'dashboard-rtl.css': 'admin-dashboard.js' };
 
@@ -39,6 +42,7 @@ const editorSelector = (js) => (sel) => {
 	const s = sel.trim();
 	if (isUnused(s, js)) return null;
 	if (/svg\.bPlBlockIcon$/.test(s)) return null;
+	if (/\.added_to_cart$/.test(s)) return null;
 	if (s === '.edit-post-visual-editor .editor-styles-wrapper') return null;
 	if (s === '.block-editor-block-list__block[data-align=full]' || s === '.wp-block[data-align=full]') return `${BLOCK_WRAPPER}[data-align=full]`;
 	if (UTILITY.test(s) || s === '.components-button.has-icon .dashicon') return `${INSIDE} ${s}`;
@@ -47,13 +51,18 @@ const editorSelector = (js) => (sel) => {
 
 const dashboardSelector = (js) => (sel) => (isUnused(sel, js) ? null : sel.trim());
 
-const rewriteCss = (css, map) => {
+const rewriteCss = (css, map, js) => {
 	const root = postcss.parse(css);
 	root.walkRules((rule) => {
 		if (rule.parent?.type === 'atrule' && /keyframes/i.test(rule.parent.name)) return;
 		const next = [...new Set(rule.selectors.map(map).filter(Boolean))];
 		if (!next.length) rule.remove();
 		else rule.selectors = next;
+	});
+	const used = new Set();
+	root.walkDecls(/animation/i, (decl) => decl.value.split(/[\s,]+/).forEach((word) => used.add(word)));
+	root.walkAtRules(/keyframes$/i, (rule) => {
+		if (!used.has(rule.params) && !js.includes(rule.params)) rule.remove();
 	});
 	return root.toString();
 };
@@ -69,7 +78,7 @@ class ScopeEditorCssPlugin {
 						const js = assets[jsName].source().toString();
 						const map = name.startsWith('index') ? editorSelector(js) : dashboardSelector(js);
 						const css = assets[name].source().toString();
-						const next = rewriteCss(css, map);
+						const next = rewriteCss(css, map, js);
 						if (next !== css) compilation.updateAsset(name, new sources.RawSource(next));
 					});
 				}

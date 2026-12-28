@@ -11,10 +11,11 @@ class BlockRenderer {
         $ID = $product->get_id();
 
         ob_start(); ?>
-        <article class='wrpProduct wrpProduct-<?php echo esc_attr( $ID ); ?>'>
+        <?php // The old class names stay next to the prefixed ones: sites use them in their own CSS. ?>
+        <article class='wrpProduct wrpProduct-<?php echo esc_attr( $ID ); ?> wrpbProduct wrpbProduct-<?php echo esc_attr( $ID ); ?>'>
             <?php echo wp_kses_post( self::productImage( $product, $attributes ) ); ?>
             
-            <div class='wrpProductDetails'>
+            <div class='wrpProductDetails wrpbProductDetails'>
                 <?php
                     echo wp_kses_post( self::productTitle( $product, $attributes ) );
                     echo wp_kses_post( self::productRating( $product, $attributes ) );
@@ -50,7 +51,7 @@ class BlockRenderer {
         if( !empty( $attributes['isImage'] ) ){
             ob_start(); ?>
             <a href='<?php echo esc_url( $link ); ?>'>
-                <figure class='wrpProductImg'>
+                <figure class='wrpProductImg wrpbProductImg'>
                     <?php if ( $hasImage ) {
                         echo wp_kses_post( $imgHTML );
                     } else {
@@ -71,7 +72,7 @@ class BlockRenderer {
 
         if( !empty( $attributes['isTitle'] ) ){
             ob_start(); ?>
-            <h3 class='productTitle'>
+            <h3 class='productTitle wrpbTitle'>
                 <a href='<?php echo esc_attr( $link ); ?>'>
                     <?php echo wp_kses_post( $product->get_title() ); ?>
                 </a>
@@ -88,7 +89,7 @@ class BlockRenderer {
 
         if( !empty( $attributes['isRating'] ) ){
             ob_start(); ?>
-            <div class='productRating'>
+            <div class='productRating wrpbRating'>
                 <?php echo wp_kses_post( wc_get_rating_html( $average, $rating_count ) ); ?>
             </div>
         <?php return ob_get_clean();
@@ -100,7 +101,7 @@ class BlockRenderer {
     public static function productPrice( $product, $attributes ){
         if( !empty( $attributes['isPrice'] ) ){
             ob_start(); ?>
-            <div class='productPrice'>
+            <div class='productPrice wrpbPrice'>
                 <?php echo wp_kses_post( $product->get_price_html() ); ?>
             </div>
         <?php return ob_get_clean();
@@ -129,7 +130,7 @@ class BlockRenderer {
 
         if( !empty( $attributes['isAddToCartBtn'] ) ){
             ob_start(); ?>
-            <div class='productAddToCartArea'>
+            <div class='productAddToCartArea wrpbCart'>
                 <a href='<?php echo esc_url( $product->add_to_cart_url() ); ?>'
                     aria-label='<?php echo esc_attr( $attr['aria-label'] ?? '' ); ?>'
                     data-quantity='<?php echo esc_attr( $attr['data-quantity'] ?? '' ); ?>'
@@ -150,7 +151,7 @@ class BlockRenderer {
     public static function productOnSale( $product, $attributes ) {
         if( $product->is_on_sale() ){
             ob_start(); ?>
-            <div class='productOnSale'>
+            <div class='productOnSale wrpbOnSale'>
                 <span aria-hidden='true'>
                     <?php echo esc_html__( 'Sale', 'recent-products-block' ); ?>
                 </span>

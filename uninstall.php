@@ -2,7 +2,7 @@
 /**
  * Uninstall Recent Products Block.
  *
- * Runs when the plugin is deleted from the Plugins screen. Nothing is removed unless an administrator
+ * Runs when the plugin is deleted from the Plugins screen. ShortCode posts and settings are kept unless an administrator
  * turned on "Delete plugin data on uninstall" (Recent Products > Dashboard > Settings), which is off by default.
  *
  * Pages and posts that contain the block, and all WooCommerce data, are never touched.
@@ -20,25 +20,14 @@ if ( is_dir( WP_PLUGIN_DIR . '/recent-products-block-pro' ) ) {
 }
 
 /**
- * Deletes this plugin's data on the current site, only when that site turned the setting on.
+ * Deletes what the Freemius Lite SDK of version 2.0.6 and earlier stored for this plugin on the current site.
+ *
+ * It is not a setting or content, and nothing reads it any more, so it goes whatever the setting is. The plugin
+ * also removes it while active (inc/class-wrp-cleanup.php), but that never ran if it was updated while inactive.
  *
  * @return void
  */
-function recent_products_block_uninstall_site() {
-	if ( ! get_option( 'wrpbDeleteDataOnUninstall', false ) ) {
-		return;
-	}
-
-	global $wpdb;
-
-	// The ShortCode posts, in any status. The post type is not registered while the plugin is inactive, so ask the database.
-	// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
-	$post_ids = $wpdb->get_col( $wpdb->prepare( "SELECT ID FROM {$wpdb->posts} WHERE post_type = %s", 'wrpb' ) );
-
-	foreach ( $post_ids as $post_id ) {
-		wp_delete_post( (int) $post_id, true );
-	}
-
+function recent_products_block_uninstall_sdk_data() {
 	// fs_lite_accounts is shared with other plugins: remove only this plugin's entries ("users" is common to all).
 	$accounts = get_option( 'fs_lite_accounts' );
 
@@ -57,8 +46,30 @@ function recent_products_block_uninstall_site() {
 	}
 
 	delete_option( 'recent-products-block-redirect' );
-	delete_option( 'recent-products-block-opt_in' );
-	delete_option( 'recent-products-block-marketing-allowed' );
+}
+
+/**
+ * Deletes this plugin's data on the current site. Posts and settings only when that site turned the setting on.
+ *
+ * @return void
+ */
+function recent_products_block_uninstall_site() {
+	recent_products_block_uninstall_sdk_data();
+
+	if ( ! get_option( 'wrpbDeleteDataOnUninstall', false ) ) {
+		return;
+	}
+
+	global $wpdb;
+
+	// The ShortCode posts, in any status. The post type is not registered while the plugin is inactive, so ask the database.
+	// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+	$post_ids = $wpdb->get_col( $wpdb->prepare( "SELECT ID FROM {$wpdb->posts} WHERE post_type = %s", 'wrpb' ) );
+
+	foreach ( $post_ids as $post_id ) {
+		wp_delete_post( (int) $post_id, true );
+	}
+
 	delete_option( 'wrpb_cleanup_version' );
 	delete_option( 'wrpb_settings' );
 	delete_option( 'wrpbDeleteDataOnUninstall' );

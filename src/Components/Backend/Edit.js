@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { __ } from "@wordpress/i18n";
 import { withSelect } from "@wordpress/data";
+import { store as coreStore } from "@wordpress/core-data";
 import { Disabled, Spinner } from "@wordpress/components";
 import apiFetch from "@wordpress/api-fetch";
 
@@ -110,7 +111,7 @@ const PostServerSideRender = ({
   return (
     <Placeholder showLoader={isLoading}>
       {errorMsg ? (
-        <div className="wrpError">
+        <div className="wrpbError">
           <strong>{__("Error:", "recent-products-block")}</strong> {errorMsg}
         </div>
       ) : (
@@ -170,7 +171,7 @@ const Edit = (props) => {
 export default withSelect((select) => {
   // The Widgets editor and the Customizer have no post, so "core/editor" may be missing there.
   const editor = select("core/editor");
-  const core = select("core");
+  const core = select(coreStore);
 
   const deviceDetect = editor?.getDeviceType?.()?.toLowerCase() || "desktop";
   const CPTType = editor?.getCurrentPostType?.();
@@ -189,9 +190,9 @@ export default withSelect((select) => {
 })(Edit);
 
 const Loading = ({ children, showLoader }) => (
-  <div className={`wrpLoader ${showLoader ? "showLoader" : ""}`}>
+  <div className={`wrpbLoader ${showLoader ? "showLoader" : ""}`}>
     {showLoader && (
-      <h3 className="wrpLoading">
+      <h3 className="wrpbLoading">
         <Spinner /> {__("Loading...", "recent-products-block")}
       </h3>
     )}

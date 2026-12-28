@@ -1,3 +1,5 @@
+import { __ } from "@wordpress/i18n";
+import { chatIcon, checkCircleIcon, moneyBackIcon, refreshIcon } from "../../../../bpl-tools/Admin/utils/icons";
 import logo from "../../../assets/logo.png"
 import thumbnail from "../../../assets/thumbnail.png"
 
@@ -260,4 +262,11 @@ export const pricingInfo = {
   featured: {
     selected: 3,
   },
+  // The same texts as the bpl-tools default, without its padlock icon: nothing in this plugin is locked.
+  trustBadges: [
+    { title: __("14 days money back", "recent-products-block"), body: __("Risk-free purchase", "recent-products-block"), icon: moneyBackIcon },
+    { title: __("Lifetime updates", "recent-products-block"), body: __("On every plan", "recent-products-block"), icon: refreshIcon },
+    { title: __("Priority support", "recent-products-block"), body: __("Get help when you need it", "recent-products-block"), icon: chatIcon },
+    { title: __("Secure checkout", "recent-products-block"), body: __("Powered by Freemius", "recent-products-block"), icon: checkCircleIcon },
+  ],
 };

@@ -22,7 +22,6 @@ import { ColorControl } from "../../../../../bpl-tools/Components/ColorControl/C
 import Device from "../../../../../bpl-tools/Components/Device/Device"
 import ColorsControl from "../../../../../bpl-tools/Components/ColorsControl/ColorsControl"
 import HelpPanel from "../../../../../bpl-tools/Components/HelpPanel/HelpPanel"
-import SelectPureControl from "../../../../../bpl-tools/Components/SelectPureControl/SelectPureControl"
 import ShadowControl from "../../../../../bpl-tools/Components/ShadowControl/ShadowControl"
 import Typography from "../../../../../bpl-tools/Components/Typography/Typography"
 import BoxControl from "../../../../../bpl-tools/Components/BoxControl/BoxControl"
@@ -48,6 +47,7 @@ import {
   removeArrItem,
   filterSelected,
 } from "../../../utils/functions";
+import CategorySelect from "./CategorySelect";
 import { generalStyleTabs } from "../../../utils/options";
 
 const Settings = ({ attributes, setAttributes, allCategories }) => {
@@ -92,11 +92,8 @@ const Settings = ({ attributes, setAttributes, allCategories }) => {
   return (
     <>
       <InspectorControls>
-        <div className="bPlInspectorInfo">
-        </div>
-
         <TabPanel
-          className="bPlTabPanel"
+          className="bPlTabPanel wrpbSettings"
           activeClass="activeTab"
           tabs={generalStyleTabs}
           onSelect={() => tabController()}
@@ -174,7 +171,7 @@ const Settings = ({ attributes, setAttributes, allCategories }) => {
                       <Label className="mb5">
                         {__("Select Categories:", "recent-products-block")}
                       </Label>
-                      <SelectPureControl
+                      <CategorySelect
                         value={filterSelected(
                           allCategories,
                           selectedCategories,

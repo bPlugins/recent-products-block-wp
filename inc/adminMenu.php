@@ -266,7 +266,7 @@ class Recent_Products_Block_Admin {
 			$sc = sprintf( '[wrpb id="%d"]', (int) $post_ID );
 
 			?>
-			<div class="bPlAdminShortcode" id="bPlAdminShortcode-<?php echo esc_attr( $post_ID ); ?>">
+			<div class="wrpbAdminShortcode" id="wrpbAdminShortcode-<?php echo esc_attr( $post_ID ); ?>">
 				<input readonly value="<?php echo esc_attr( $sc ); ?>" onclick="wrpbCopyShortcode('<?php echo esc_attr( $post_ID ); ?>')">
 				<span class="wrpbTooltip"><?php echo esc_html__( 'Copy To Clipboard', 'recent-products-block' ); ?></span>
 			</div>
@@ -300,7 +300,7 @@ class Recent_Products_Block_Admin {
 
 		if ( in_array( $hook, [ 'edit.php', 'post.php', 'post-new.php' ], true ) ) {
 			wp_enqueue_style( 'wrpb-admin-post', RECENT_PRODUCTS_BLOCK_DIR_URL . 'build/admin-post.css', [], RECENT_PRODUCTS_BLOCK_VERSION );
-			wp_enqueue_script( 'wrpb-admin-post', RECENT_PRODUCTS_BLOCK_DIR_URL . 'build/admin-post.js', [], RECENT_PRODUCTS_BLOCK_VERSION, true );
+			wp_enqueue_script( 'wrpb-admin-post', RECENT_PRODUCTS_BLOCK_DIR_URL . 'build/admin-post.js', [ 'wp-i18n' ], RECENT_PRODUCTS_BLOCK_VERSION, true );
 			wp_set_script_translations( 'wrpb-admin-post', 'recent-products-block', RECENT_PRODUCTS_BLOCK_DIR_PATH . 'languages' );
 		}
 	}

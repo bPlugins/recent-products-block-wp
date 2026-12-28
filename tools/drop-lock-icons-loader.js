@@ -7,7 +7,7 @@
  * Fails the build when an icon is no longer found, so the removal can never stop working silently.
  */
 module.exports = function dropLockIconsLoader(source) {
-	const icons = /[\\/]Admin[\\/]utils[\\/]/.test(this.resourcePath) ? ['crownIcon', 'upgradeProIcon'] : ['crownIcon'];
+	const icons = /[\\/]Admin[\\/]utils[\\/]/.test(this.resourcePath) ? ['crownIcon', 'upgradeProIcon', 'lockIcon'] : ['crownIcon'];
 
 	return icons.reduce((code, name) => {
 		const icon = new RegExp(`export const ${name} = <svg[\\s\\S]*?</svg>;?`);

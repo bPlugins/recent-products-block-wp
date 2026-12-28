@@ -13,7 +13,7 @@ registerBlockType(metadata, {
     transforms: {
         from: [
             { type: 'block', blocks: ['wpp/popular-products'], transform: attributes => createBlock('wrp/recent-products', attributes) },
-            { type: 'prefix', prefix: 'wpp', transform: () => createBlock('wrp/recent-products') }
+            { type: 'prefix', prefix: 'wrpb', transform: () => createBlock('wrp/recent-products') }
         ]
     },
 

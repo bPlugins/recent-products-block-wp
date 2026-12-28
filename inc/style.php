@@ -54,9 +54,9 @@ class Style{
 		$recent_products_block_styles = new Recent_Products_Block_Style_Generator();
 
 		$mainSl = "#wrpRecentProducts-$recent_products_block_c_id";
-		$wrpRecentProductsSl = "$mainSl .wrpRecentProducts";
+		$wrpRecentProductsSl = "$mainSl .wrpbRecentProducts";
 		// wrpRecentProducts 
-		$productSl = "$mainSl .wrpProduct";
+		$productSl = "$mainSl .wrpbProduct";
 
 		$recent_products_block_styles::addStyle( "$mainSl", [
 			GetCSS::getBackgroundCSS( $styles['bg'] ?? [] ) => '',
@@ -68,7 +68,7 @@ class Style{
 		$recent_products_block_styles::addStyle( "$wrpRecentProductsSl", [
 			'padding' => GetCSS::getBoxCSS( $styles['padding'] ?? [] ),
 		] );
-		$recent_products_block_styles::addStyle( "$mainSl .wrpRecentProducts", [
+		$recent_products_block_styles::addStyle( "$mainSl .wrpbRecentProducts", [
 			'grid-gap' => "$rowGap $columnGap"
 		] );
 		$recent_products_block_styles::addStyle( "$productSl", [
@@ -77,34 +77,34 @@ class Style{
 			GetCSS::getBorderCSS( $productBorder ) => '',
 			'box-shadow' => GetCSS::getShadowCSS( $productShadow )
 		] );
-		$recent_products_block_styles::addStyle( "$productSl .wrpProductImg", [
+		$recent_products_block_styles::addStyle( "$productSl .wrpbProductImg", [
 			'border-top-left-radius' => GetCSS::sanitize_css_dimension( $productBorder['radius'] ?? '0' ),
 			'border-top-right-radius' => GetCSS::sanitize_css_dimension( $productBorder['radius'] ?? '0' )
 		] );
-		$recent_products_block_styles::addStyle( "$productSl .productTitle", [
+		$recent_products_block_styles::addStyle( "$productSl .wrpbTitle", [
 			'color' => $titleColor
 		] );
-		$recent_products_block_styles::addStyle( "$productSl .productRating .star-rating span", [
+		$recent_products_block_styles::addStyle( "$productSl .wrpbRating .star-rating span", [
 			'color' => $ratingColor
 		] );
-		$recent_products_block_styles::addStyle( "$productSl .productPrice", [
+		$recent_products_block_styles::addStyle( "$productSl .wrpbPrice", [
 			'color' => $priceColor
 		] );
-		$recent_products_block_styles::addStyle( "$productSl .productAddToCartArea", [
+		$recent_products_block_styles::addStyle( "$productSl .wrpbCart", [
 			'justify-content' => $textAlign
 		] );
-		$recent_products_block_styles::addStyle( "$productSl .productAddToCartArea .button", [
+		$recent_products_block_styles::addStyle( "$productSl .wrpbCart .button", [
 			GetCSS::getColorsCSS( $addToCartColors ) => ''
 		] );
-		$recent_products_block_styles::addStyle( "$productSl .productOnSale", [
+		$recent_products_block_styles::addStyle( "$productSl .wrpbOnSale", [
 			GetCSS::getColorsCSS( $onSaleColors ) => ''
 		] );
 
 
 		// Every value above went through the GetCSS sanitizers.
-		$css = GetCSS::getTypoCSS( "$productSl .productTitle", $titleTypo )['styles']
-			. GetCSS::getTypoCSS( "$productSl .productPrice", $priceTypo )['styles']
-			. GetCSS::getTypoCSS( "$productSl .productAddToCartArea .button", $addToCartTypo )['styles']
+		$css = GetCSS::getTypoCSS( "$productSl .wrpbTitle", $titleTypo )['styles']
+			. GetCSS::getTypoCSS( "$productSl .wrpbPrice", $priceTypo )['styles']
+			. GetCSS::getTypoCSS( "$productSl .wrpbCart .button", $addToCartTypo )['styles']
 			. $recent_products_block_styles::renderStyle();
 
 		$recent_products_block_styles::$styles = []; // Empty styles
