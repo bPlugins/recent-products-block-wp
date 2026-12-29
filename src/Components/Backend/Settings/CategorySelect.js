@@ -95,7 +95,7 @@ const CategorySelect = ({ value, onChange, options }) => {
     <div>
       <div
         ref={wrapper}
-        className={`wrpbCategorySelect ${isOpen ? "isOpen" : ""}`}
+        className={`wrpbCategorySelect ${isOpen ? "wrpbIsOpen" : ""}`}
         role="group"
         aria-label={__("Select Categories:", "recent-products-block")}
         tabIndex={0}
@@ -107,10 +107,10 @@ const CategorySelect = ({ value, onChange, options }) => {
             .map((item) => list.find((option) => option.value === item))
             .filter(Boolean)
             .map((option) => (
-              <span key={option.value} className="categoryTag">
+              <span key={option.value} className="wrpbCategoryTag">
                 {option.label}
                 <i
-                  className="categoryRemove"
+                  className="wrpbCategoryRemove"
                   role="button"
                   tabIndex={0}
                   aria-label={sprintf(
@@ -130,11 +130,11 @@ const CategorySelect = ({ value, onChange, options }) => {
             ))}
         </span>
 
-        <div className="categoryOptions">
+        <div className="wrpbCategoryOptions">
           <input
             ref={input}
             type="text"
-            className="categorySearch"
+            className="wrpbCategorySearch"
             aria-label={__("Search categories", "recent-products-block")}
             value={search}
             onClick={(event) => event.stopPropagation()}
@@ -155,7 +155,7 @@ const CategorySelect = ({ value, onChange, options }) => {
                   if (el && choices[active] === option)
                     el.scrollIntoView({ block: "nearest" });
                 }}
-                className={`categoryOption ${isSelected ? "isSelected" : ""} ${choices[active] === option ? "isActive" : ""}`}
+                className={`wrpbCategoryOption ${isSelected ? "wrpbIsSelected" : ""} ${choices[active] === option ? "wrpbIsActive" : ""}`}
                 role="option"
                 aria-selected={isSelected}
                 onClick={(event) => {

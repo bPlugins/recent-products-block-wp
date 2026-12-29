@@ -195,8 +195,17 @@ class GetCSS {
 			return '';
 		}
 
-		// An open bracket would swallow the CSS that follows.
-		if ( substr_count( $gradient, '(' ) !== substr_count( $gradient, ')' ) ) {
+		// Every bracket must close in order: an open one, as in "red))(", would swallow the CSS that follows.
+		$depth = 0;
+		foreach ( str_split( $gradient ) as $char ) {
+			if ( '(' === $char ) {
+				$depth++;
+			} elseif ( ')' === $char && --$depth < 0 ) {
+				return '';
+			}
+		}
+
+		if ( 0 !== $depth ) {
 			return '';
 		}
 

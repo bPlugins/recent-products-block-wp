@@ -192,7 +192,7 @@ export default withSelect((select) => {
 })(Edit);
 
 const Loading = ({ children, showLoader }) => (
-  <div className={`wrpbLoader ${showLoader ? "showLoader" : ""}`}>
+  <div className={`wrpbLoader ${showLoader ? "wrpbShowLoader" : ""}`}>
     {showLoader && (
       <h3 className="wrpbLoading">
         <Spinner /> {__("Loading...", "recent-products-block")}

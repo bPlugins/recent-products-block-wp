@@ -94,7 +94,7 @@ const Settings = ({ attributes, setAttributes, allCategories }) => {
       <InspectorControls>
         <TabPanel
           className="bPlTabPanel wrpbSettings"
-          activeClass="activeTab"
+          activeClass="wrpbActiveTab"
           tabs={generalStyleTabs}
           onSelect={() => tabController()}
         >

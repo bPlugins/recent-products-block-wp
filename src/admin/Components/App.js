@@ -8,8 +8,8 @@ import {
 import { __ } from "@wordpress/i18n";
 
 import Demos from "../../../../bpl-tools/Admin/Demos";
-// The Base components take the plan data as a prop: the bundled copy (utils/product-23056.json) is used,
-// so these pages make no request to api.bplugins.com. Update the file when the plans or prices change.
+// The Base components take the plan data as a prop: the bundled copy (productInfo in utils/data.js) is used,
+// so these pages make no request to api.bplugins.com. Update it when the plans or prices change.
 import PricingBase from "../../../../bpl-tools/Admin/Pricing/Base";
 import FeatureCompareBase from "../../../../bpl-tools/Admin/FeatureCompare/Base";
 import Settings from "../../../../bpl-tools/Admin/Settings";
@@ -17,8 +17,7 @@ import Settings from "../../../../bpl-tools/Admin/Settings";
 import Layout from "./Layout";
 import Welcome from "./Welcome";
 import GoogleFontsSetting from "./GoogleFontsSetting";
-import { demoInfo, pricingInfo, welcomeInfo } from "../utils/data";
-import product from "../utils/product-23056.json";
+import { demoInfo, pricingInfo, productInfo, welcomeInfo } from "../utils/data";
 
 // Exactly what uninstall.php deletes.
 const cleanupItems = [
@@ -45,13 +44,13 @@ const App = (props) => {
           <Route
             path="pricing"
             element={
-              <PricingBase pricingInfo={pricingInfo} options={{}} {...props} product={product} />
+              <PricingBase pricingInfo={pricingInfo} options={{}} {...props} product={productInfo} />
             }
           />
 
           <Route
             path="feature-comparison"
-            element={<FeatureCompareBase plans={["free", "pro"]} {...props} product={product} />}
+            element={<FeatureCompareBase plans={["free", "pro"]} {...props} product={productInfo} />}
           />
 
           <Route path="settings" element={<Settings {...props} ajaxAction="wrpbSaveUninstallOption" cleanupItems={cleanupItems}><GoogleFontsSetting {...props} /></Settings>} />

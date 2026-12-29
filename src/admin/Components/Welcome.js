@@ -14,11 +14,11 @@ const Welcome = (props) => {
 	const { gettingStarted, pages, changelogsLimit, changelogsReadMoreLabel } = props;
 
 	return <div className='bPlDashboardWelcome'>
-		<div className='heroRow'>
+		<div className='wrpbHeroRow'>
 			<Overview
 				{...props}
-				planBadge={<span className='planBadge isFree'>{__('Free Plan', 'recent-products-block')}</span>}
-				upgradeLink={<a className='ghostBtn' href='#pricing'>
+				planBadge={<span className='wrpbPlanBadge wrpbIsFree'>{__('Free Plan', 'recent-products-block')}</span>}
+				upgradeLink={<a className='wrpbGhostBtn' href='#pricing'>
 					{__('Get Pro', 'recent-products-block')}
 					{arrowRightIcon}
 				</a>}
@@ -27,7 +27,7 @@ const Welcome = (props) => {
 			<GettingStarted {...gettingStarted} pages={pages} />
 		</div>
 
-		<div className='contentRow'>
+		<div className='wrpbContentRow'>
 			<Changelog {...props} limit={changelogsLimit} loadMoreLabel={changelogsReadMoreLabel} />
 
 			<Info {...props} />

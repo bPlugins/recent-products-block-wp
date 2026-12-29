@@ -17,13 +17,13 @@ const Layout = (props) => {
 
 	return <div className='bPlDashboard'>
 		{/* Not bpl-tools Header/Free: its button has a padlock icon, and nothing in this plugin is locked. */}
-		<Header {...props} buttons={<Button className='upgrade' href='#pricing'>{__('Get Pro', 'recent-products-block')}</Button>}>
+		<Header {...props} buttons={<Button className='wrpbUpgrade' href='#pricing'>{__('Get Pro', 'recent-products-block')}</Button>}>
 			<nav className='bPlDashboardNav'>
 				{navigation
 					?.map((item, index) => <Link
 						key={index}
 						to={item.href}
-						className={`navLink ${location.pathname === item.href ? 'active' : ''}`}
+						className={`wrpbNavLink ${location.pathname === item.href ? 'wrpbActive' : ''}`}
 					>
 						{item.name}
 					</Link>)}

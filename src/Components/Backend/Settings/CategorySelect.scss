@@ -16,7 +16,7 @@ $primaryColor400: #5495f8;
 	cursor: pointer;
 	transition: 0.3s;
 
-	.categoryTag {
+	.wrpbCategoryTag {
 		font-size: 14px;
 		color: #fff;
 		background-color: $primaryColor;
@@ -30,7 +30,7 @@ $primaryColor400: #5495f8;
 			margin-right: 0;
 		}
 
-		.categoryRemove {
+		.wrpbCategoryRemove {
 			cursor: pointer;
 			width: 18px;
 			display: inline-block;
@@ -59,7 +59,7 @@ $primaryColor400: #5495f8;
 		}
 	}
 
-	.categoryOptions {
+	.wrpbCategoryOptions {
 		display: none;
 		width: 100%;
 		max-height: 220px;
@@ -75,11 +75,11 @@ $primaryColor400: #5495f8;
 		z-index: 99;
 	}
 
-	&.isOpen .categoryOptions {
+	&.wrpbIsOpen .wrpbCategoryOptions {
 		display: block;
 	}
 
-	.categorySearch {
+	.wrpbCategorySearch {
 		font-size: 15px;
 		width: 100%;
 		background-color: #f9f9f8;
@@ -95,20 +95,20 @@ $primaryColor400: #5495f8;
 		}
 	}
 
-	.categoryOption {
+	.wrpbCategoryOption {
 		line-height: 24px;
 		height: 44px;
 		padding: 10px;
 		border-bottom: 1px solid $primaryColor;
 	}
 
-	.categoryOption.isSelected {
+	.wrpbCategoryOption.wrpbIsSelected {
 		color: $primaryColor400;
 		cursor: initial;
 		pointer-events: none;
 	}
 
-	.categoryOption.isActive {
+	.wrpbCategoryOption.wrpbIsActive {
 		background-color: rgba($primaryColor, 0.145);
 	}
 }

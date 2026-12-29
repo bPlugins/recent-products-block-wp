@@ -9,13 +9,14 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-27T04:40:01+00:00\n"
+"POT-Creation-Date: 2026-12-29T02:20:19+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: recent-products-block\n"
 
 #. Plugin Name of the plugin
 #: index.php
+#: build/admin-dashboard.js:1
 msgid "Recent Products Block"
 msgstr ""
 
@@ -90,6 +91,7 @@ msgid "ShortCode"
 msgstr ""
 
 #: inc/adminMenu.php:140
+#: build/admin-dashboard.js:1
 msgid "Add New"
 msgstr ""
 
@@ -126,15 +128,15 @@ msgstr ""
 msgid "Copy To Clipboard"
 msgstr ""
 
-#: inc/BlockRenderer.php:58
+#: inc/BlockRenderer.php:59
 msgid "Placeholder"
 msgstr ""
 
-#: inc/BlockRenderer.php:155
+#: inc/BlockRenderer.php:156
 msgid "Sale"
 msgstr ""
 
-#: inc/BlockRenderer.php:159
+#: inc/BlockRenderer.php:160
 msgid "Product on sale"
 msgstr ""
 
@@ -147,12 +149,12 @@ msgid "Google Fonts are off. Nothing is loaded from Google."
 msgstr ""
 
 #. translators: 1: Strong opening tag, 2: Strong closing tag
-#: index.php:98
+#: index.php:100
 #, php-format
 msgid "%1$sRecent Products Block%2$s needs the %1$sWooCommerce%2$s plugin. Please install and activate WooCommerce to show your products."
 msgstr ""
 
-#: index.php:114
+#: index.php:116
 msgid "Upgrade to Pro"
 msgstr ""
 
@@ -802,6 +804,361 @@ msgid "Nothing is loaded from Google"
 msgstr ""
 
 #: build/admin-dashboard.js:1
+msgid "Recent Products Block for WooCommerce – Display Latest WooCommerce Products."
+msgstr ""
+
+#: build/admin-dashboard.js:1
+msgid "Recent Products Block for WooCommerce is a block plugin by which you can showcase your WooCommerce Recently added product in block Widgets, or anywhere in the block editor area."
+msgstr ""
+
+#: build/admin-dashboard.js:1
+msgid "WooCommerce"
+msgstr ""
+
+#: build/admin-dashboard.js:1
+msgid "Shortcode"
+msgstr ""
+
+#: build/admin-dashboard.js:1
+msgid "Responsive Grid"
+msgstr ""
+
+#: build/admin-dashboard.js:1
+msgid "Features"
+msgstr ""
+
+#: build/admin-dashboard.js:1
+msgid "Gutenberg"
+msgstr ""
+
+#: build/admin-dashboard.js:1
+msgid "Add the Block"
+msgstr ""
+
+#: build/admin-dashboard.js:1
+msgid "Open the block editor. Click <strong>+</strong> or type <strong>/Recent Products</strong>."
+msgstr ""
+
+#: build/admin-dashboard.js:1
+msgid "Open Editor"
+msgstr ""
+
+#: build/admin-dashboard.js:1
+msgid "Configure Products"
+msgstr ""
+
+#: build/admin-dashboard.js:1
+msgid "Set how many recent WooCommerce products to display, and filter them by stock or category."
+msgstr ""
+
+#: build/admin-dashboard.js:1
+msgid "Style the Cards"
+msgstr ""
+
+#: build/admin-dashboard.js:1
+msgid "Show or hide the image, title, rating, and price, then set the colors, typography, and spacing."
+msgstr ""
+
+#: build/admin-dashboard.js:1
+msgid "Publish"
+msgstr ""
+
+#: build/admin-dashboard.js:1
+msgid "Preview your product grid and publish when ready."
+msgstr ""
+
+#: build/admin-dashboard.js:1
+msgid "Create a ShortCode"
+msgstr ""
+
+#: build/admin-dashboard.js:1
+msgid "Go to <strong>Recent Products</strong> in your admin menu and click <strong>Add New</strong>."
+msgstr ""
+
+#: build/admin-dashboard.js:1
+msgid "Build & Publish"
+msgstr ""
+
+#: build/admin-dashboard.js:1
+msgid "Configure the product grid and <strong>Publish</strong> the post."
+msgstr ""
+
+#: build/admin-dashboard.js:1
+msgid "Copy the Shortcode"
+msgstr ""
+
+#. translators: %s: Shortcode example.
+#: build/admin-dashboard.js:1
+#, js-format
+msgid "Go to <strong>Recent Products -> ShortCodes</strong> to find and copy the shortcode (e.g. <code>%s</code>)."
+msgstr ""
+
+#: build/admin-dashboard.js:1
+msgid "All ShortCodes"
+msgstr ""
+
+#: build/admin-dashboard.js:1
+msgid "Paste & Display"
+msgstr ""
+
+#: build/admin-dashboard.js:1
+msgid "Paste the shortcode into any post, page, widget, or page builder layout."
+msgstr ""
+
+#: build/admin-dashboard.js:1
+msgid "Elementor"
+msgstr ""
+
+#: build/admin-dashboard.js:1
+msgid "Go to <strong>Recent Products -> Add New</strong> to build and publish a product grid, then copy its shortcode."
+msgstr ""
+
+#: build/admin-dashboard.js:1
+msgid "Edit with Elementor"
+msgstr ""
+
+#: build/admin-dashboard.js:1
+msgid "Open any post or page in the <strong>Elementor</strong> editor."
+msgstr ""
+
+#: build/admin-dashboard.js:1
+msgid "Add Shortcode Widget"
+msgstr ""
+
+#: build/admin-dashboard.js:1
+msgid "Search for the <strong>Shortcode</strong> widget in the Elementor elements panel and drag it into your layout."
+msgstr ""
+
+#: build/admin-dashboard.js:1
+msgid "Paste Shortcode"
+msgstr ""
+
+#. translators: %s: Shortcode example.
+#: build/admin-dashboard.js:1
+#, js-format
+msgid "Paste your shortcode (e.g., <code>%s</code>) into the widget input field and save your changes."
+msgstr ""
+
+#: build/admin-dashboard.js:1
+msgid "PHP"
+msgstr ""
+
+#: build/admin-dashboard.js:1
+msgid "Get the ID"
+msgstr ""
+
+#: build/admin-dashboard.js:1
+msgid "Go to <strong>Recent Products -> ShortCodes</strong> and note the <strong>ID</strong> of the grid you want to embed."
+msgstr ""
+
+#: build/admin-dashboard.js:1
+msgid "Copy PHP Function"
+msgstr ""
+
+#. translators: %s: PHP function name. Keep <example />, it is replaced with the code.
+#: build/admin-dashboard.js:1
+#, js-format
+msgid "Copy the WordPress <code>%s</code> function: <example />"
+msgstr ""
+
+#: build/admin-dashboard.js:1
+msgid "Insert in Template"
+msgstr ""
+
+#. translators: 1: File name, 2: File name.
+#: build/admin-dashboard.js:1
+#, js-format
+msgid "Open your theme or template files (e.g., <code>%1$s</code>, <code>%2$s</code>) in an editor."
+msgstr ""
+
+#: build/admin-dashboard.js:1
+msgid "Replace ID & Save"
+msgstr ""
+
+#. translators: %s: Placeholder in the code example.
+#: build/admin-dashboard.js:1
+#, js-format
+msgid "Paste the code into your PHP file and replace <code>%s</code> with the actual ID of your product grid."
+msgstr ""
+
+#: build/admin-dashboard.js:1
+msgid "2.0.7 - 27 December, 2026"
+msgstr ""
+
+#: build/admin-dashboard.js:1
+msgid "Security"
+msgstr ""
+
+#: build/admin-dashboard.js:1
+msgid "Draft, private, hidden, and password-protected products no longer appear in the block, and saved style values are checked. One block shows up to 60 products."
+msgstr ""
+
+#: build/admin-dashboard.js:1
+msgid "Fix"
+msgstr ""
+
+#: build/admin-dashboard.js:1
+msgid "Pages with the block no longer crash when WooCommerce is not active."
+msgstr ""
+
+#: build/admin-dashboard.js:1
+msgid "The block works in the Widgets editor and the Customizer, and this dashboard works on WordPress 6.5."
+msgstr ""
+
+#: build/admin-dashboard.js:1
+msgid "New"
+msgstr ""
+
+#: build/admin-dashboard.js:1
+msgid "\"Load Google Fonts\" setting, off by default."
+msgstr ""
+
+#: build/admin-dashboard.js:1
+msgid "Update"
+msgstr ""
+
+#: build/admin-dashboard.js:1
+msgid "Other blocks can be added to a ShortCode."
+msgstr ""
+
+#: build/admin-dashboard.js:1
+msgid "\"Delete plugin data on uninstall\" now works."
+msgstr ""
+
+#: build/admin-dashboard.js:1
+msgid "Removed the Freemius opt-in, the promotional banner, the Black Friday page, and the Our Plugins page."
+msgstr ""
+
+#: build/admin-dashboard.js:1
+msgid "2.0.6 - 02 December, 2026"
+msgstr ""
+
+#: build/admin-dashboard.js:1
+msgid "Added a Black Friday deal page with live sale prices; the promotional banner and plugin action link now open it."
+msgstr ""
+
+#: build/admin-dashboard.js:1
+msgid "Added Black Friday & Cyber Monday (BFCM) promotional banner."
+msgstr ""
+
+#: build/admin-dashboard.js:1
+msgid "2.0.4 –- 08 July, 2026"
+msgstr ""
+
+#: build/admin-dashboard.js:1
+msgid "Added latest admin dashboard and updated UI."
+msgstr ""
+
+#: build/admin-dashboard.js:1
+msgid "2.0.3 –- 02 June, 2026"
+msgstr ""
+
+#: build/admin-dashboard.js:1
+msgid "Updated plugin guideline compliance issues."
+msgstr ""
+
+#: build/admin-dashboard.js:1
+msgid "Improve"
+msgstr ""
+
+#: build/admin-dashboard.js:1
+msgid "Improved readme structure and formatting."
+msgstr ""
+
+#: build/admin-dashboard.js:1
+msgid "2.0.2 –- 22 May, 2026"
+msgstr ""
+
+#: build/admin-dashboard.js:1
+msgid "Fixed plugin guideline compliance issues."
+msgstr ""
+
+#: build/admin-dashboard.js:1
+msgid "Minor improvements and fixes."
+msgstr ""
+
+#: build/admin-dashboard.js:1
+msgid "2.0.0 –- 17 Feb, 2026"
+msgstr ""
+
+#: build/admin-dashboard.js:1
+msgid "Universal Shortcodes — compatible with all page builders."
+msgstr ""
+
+#: build/admin-dashboard.js:1
+msgid "2+ Ready-to-Use Product Templates (Pro)."
+msgstr ""
+
+#: build/admin-dashboard.js:1
+msgid "Admin Dashboard updated."
+msgstr ""
+
+#: build/admin-dashboard.js:1
+msgid "View More Changelogs"
+msgstr ""
+
+#: build/admin-dashboard.js:1
+#: build/index.js:1
+msgid "Default"
+msgstr ""
+
+#: build/admin-dashboard.js:1
+msgid "Theme-1 (Pro)"
+msgstr ""
+
+#: build/admin-dashboard.js:1
+msgid "Theme-2 (Pro)"
+msgstr ""
+
+#: build/admin-dashboard.js:1
+msgid "Buy Now ➜"
+msgstr ""
+
+#: build/admin-dashboard.js:1
+msgid "ShortCode to display recent products anywhere"
+msgstr ""
+
+#: build/admin-dashboard.js:1
+msgid "Query Products by Stock or Category"
+msgstr ""
+
+#: build/admin-dashboard.js:1
+msgid "Responsive Columns & Gap Controls"
+msgstr ""
+
+#: build/admin-dashboard.js:1
+msgid "Show/Hide Product Elements"
+msgstr ""
+
+#: build/admin-dashboard.js:1
+msgid "Color & Typography Settings"
+msgstr ""
+
+#: build/admin-dashboard.js:1
+msgid "Product Card Styling"
+msgstr ""
+
+#: build/admin-dashboard.js:1
+msgid "Section Padding & Background"
+msgstr ""
+
+#: build/admin-dashboard.js:1
+msgid "Fully Responsive Layout"
+msgstr ""
+
+#: build/admin-dashboard.js:1
+msgid "2+ Ready-Made Templates"
+msgstr ""
+
+#: build/admin-dashboard.js:1
+msgid "Image Size & Fit Control"
+msgstr ""
+
+#: build/admin-dashboard.js:1
+msgid "Review Count Display"
+msgstr ""
+
+#: build/admin-dashboard.js:1
 msgid "ShortCode posts (Recent Products > ShortCodes)"
 msgstr ""
 
@@ -855,10 +1212,6 @@ msgstr ""
 
 #: build/index.js:1
 msgid "Image"
-msgstr ""
-
-#: build/index.js:1
-msgid "Default"
 msgstr ""
 
 #: build/index.js:1
@@ -1363,6 +1716,20 @@ msgid "Radius:"
 msgstr ""
 
 #: build/index.js:1
+msgid "Select Categories:"
+msgstr ""
+
+#. translators: %s: Category name.
+#: build/index.js:1
+#, js-format
+msgid "Remove %s"
+msgstr ""
+
+#: build/index.js:1
+msgid "Search categories"
+msgstr ""
+
+#: build/index.js:1
 msgid "General"
 msgstr ""
 
@@ -1396,10 +1763,6 @@ msgstr ""
 
 #: build/index.js:1
 msgid "Filter by Category"
-msgstr ""
-
-#: build/index.js:1
-msgid "Select Categories:"
 msgstr ""
 
 #: build/index.js:1
@@ -1525,14 +1888,4 @@ msgstr ""
 #: build/block.json
 msgctxt "block keyword"
 msgid "latest products"
-msgstr ""
-
-#. translators: %s: Category name.
-#: build/index.js:1
-#, js-format
-msgid "Remove %s"
-msgstr ""
-
-#: build/index.js:1
-msgid "Search categories"
 msgstr ""

@@ -21,6 +21,11 @@
  * them (NO_DATA): the video links need a `video` in src/admin/utils/data.js, the billing switch a plan with more
  * than one billing cycle. The build fails if that data is ever added, so the rules cannot go missing.
  *
+ * Rules for WordPress components the block settings never show (CORE_UNUSED: date and time pickers, the toggle
+ * group) are dropped, and selectors with a generated class such as `.css-5p7d2w-ThumbWrapper` too: that name
+ * belongs to one WordPress version, and the `.components-*` selector next to it does the work. The build fails
+ * if the script ever uses one of these components.
+ *
  * Keyframes that no rule and no script names are dropped too. `.added_to_cart` is dropped from index.css only:
  * WooCommerce adds that link after a click in the shop, never in the editor preview. view.css keeps it.
  *
@@ -39,11 +44,18 @@ const CANDIDATE = /\.(CalendarDay\w*|DayPickerNavigation\w*|helpItem|helpTooltip
 
 const NO_DATA = /\.(playBtn|bannerCaption|videoBtn|pricingCycle(Wrap)?|fcCycle(Wrap)?)(?![\w-])/;
 
-const checkNoData = () => {
-	const utils = path.resolve(__dirname, '../src/admin/utils');
-	const cycles = new Set(fs.readFileSync(path.join(utils, 'product-23056.json'), 'utf8').match(/"(monthly|annual|lifetime)"\s*:/g));
+const CORE_UNUSED = /\.components-(datetime|toggle-group-control)|\.css-[a-z0-9]+-[A-Z]/;
+const CORE_COMPONENT = /ToggleGroupControl|Date(Time)?Picker|TimePicker/;
 
-	if (/\bvideo\b/.test(fs.readFileSync(path.join(utils, 'data.js'), 'utf8')) || cycles.size > 1) {
+const checkNoData = () => {
+	const data = fs.readFileSync(path.resolve(__dirname, '../src/admin/utils/data.js'), 'utf8');
+	const cycles = new Set([...data.matchAll(/\b(monthly|annual|lifetime)["']?\s*:/g)].map((m) => m[1]));
+
+	if (!cycles.size) {
+		throw new Error('ScopeEditorCssPlugin: no price found in src/admin/utils/data.js.');
+	}
+
+	if (/\bvideo\b/.test(data) || cycles.size > 1) {
 		throw new Error('ScopeEditorCssPlugin: the dashboard data has a video or a second billing cycle now. Remove its classes from NO_DATA.');
 	}
 };
@@ -57,7 +69,7 @@ const isUnused = (sel, js) => {
 
 const editorSelector = (js) => (sel) => {
 	const s = sel.trim();
-	if (isUnused(s, js)) return null;
+	if (isUnused(s, js) || CORE_UNUSED.test(s)) return null;
 	if (/svg\.bPlBlockIcon$/.test(s)) return null;
 	if (/\.added_to_cart$/.test(s)) return null;
 	if (s === '.edit-post-visual-editor .editor-styles-wrapper') return null;
@@ -87,13 +99,17 @@ const rewriteCss = (css, map, js) => {
 class ScopeEditorCssPlugin {
 	apply(compiler) {
 		checkNoData();
-		const { Compilation, sources } = compiler.webpack;
+		const { Compilation, sources, WebpackError } = compiler.webpack;
 		compiler.hooks.thisCompilation.tap('ScopeEditorCssPlugin', (compilation) => {
 			compilation.hooks.processAssets.tap(
 				{ name: 'ScopeEditorCssPlugin', stage: Compilation.PROCESS_ASSETS_STAGE_OPTIMIZE_INLINE },
 				(assets) => {
 					Object.entries(FILES).filter(([name, jsName]) => assets[name] && assets[jsName]).forEach(([name, jsName]) => {
 						const js = assets[jsName].source().toString();
+						if (name.startsWith('index') && CORE_COMPONENT.test(js)) {
+							compilation.errors.push(new WebpackError(`ScopeEditorCssPlugin: ${jsName} uses ${js.match(CORE_COMPONENT)[0]} now. Remove its classes from CORE_UNUSED.`));
+							return;
+						}
 						const map = name.startsWith('index') ? editorSelector(js) : dashboardSelector(js);
 						const css = assets[name].source().toString();
 						const next = rewriteCss(css, map, js);

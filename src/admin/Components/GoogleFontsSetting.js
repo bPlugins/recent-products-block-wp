@@ -34,28 +34,28 @@ const GoogleFontsSetting = ({ googleFonts = false, googleFontsNonce = '' }) => {
 		saveData({ enabled: String(!enabled) });
 	};
 
-	return <section className='settingsCard wrpbGoogleFonts'>
-		<header className='settingsCardHead'>
+	return <section className='wrpbSettingsCard wrpbGoogleFonts'>
+		<header className='wrpbSettingsCardHead'>
 			<div>
 				<h2>{__('Load Google Fonts', 'recent-products-block')}</h2>
 				<p>{__('When this is on, a Google font chosen in a block\'s Typography is loaded from Google (fonts.googleapis.com and fonts.gstatic.com) on the pages that show the block and in the editor. Each visitor\'s browser then sends its IP address and the requested font to Google. When it is off, nothing is loaded from Google and the text uses the font only if the theme or the visitor\'s device has it.', 'recent-products-block')}</p>
 			</div>
 		</header>
 
-		<footer className='settingsCardFoot'>
-			<div className='toggleRow'>
-				<label className='settingsToggle'>
+		<footer className='wrpbSettingsCardFoot'>
+			<div className='wrpbToggleRow'>
+				<label className='wrpbSettingsToggle'>
 					<input type='checkbox' checked={enabled} onChange={toggle} disabled={isLoading} aria-label={__('Load Google Fonts', 'recent-products-block')} />
-					<span className='toggleSlider' />
+					<span className='wrpbToggleSlider' />
 				</label>
 
-				<div className='toggleLabel'>
+				<div className='wrpbToggleLabel'>
 					<strong>{enabled ? __('Google Fonts are ON', 'recent-products-block') : __('Google Fonts are OFF', 'recent-products-block')}</strong>
 					<span role='status'>{notice || (enabled ? __('Chosen fonts load from Google', 'recent-products-block') : __('Nothing is loaded from Google', 'recent-products-block'))}</span>
 				</div>
 			</div>
 
-			{isLoading && <span className='settingsSaving'>{__('Saving…', 'recent-products-block')}</span>}
+			{isLoading && <span className='wrpbSettingsSaving'>{__('Saving…', 'recent-products-block')}</span>}
 		</footer>
 	</section>;
 };

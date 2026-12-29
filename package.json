@@ -12,7 +12,7 @@
 		"format": "wp-scripts format",
 		"start": "wp-scripts start --webpack-copy-php",
 		"build": "wp-scripts build --webpack-copy-php",
-		"i18n-pot": "wp i18n make-pot . languages/recent-products-block.pot --domain=recent-products-block --exclude=src,node_modules,tools,.github,.claude",
+		"i18n-pot": "wp i18n make-pot . languages/recent-products-block.pot --domain=recent-products-block --exclude=src,node_modules,tools,.github,.claude && node tools/pot-translator-comments.js",
 		"i18n": "npm run i18n-pot",
 		"plugin-zip": "wp-scripts plugin-zip",
 		"zip": "zip -r recent-products-block.zip build inc languages index.php uninstall.php readme.txt",
