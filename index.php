@@ -50,6 +50,26 @@ if ( ! $recent_products_block_pro_active ) {
          define( 'RECENT_PRODUCTS_BLOCK_DIR_URL', plugin_dir_url( __FILE__ ) );
          define( 'RECENT_PRODUCTS_BLOCK_DIR_PATH', plugin_dir_path( __FILE__ ) );
 
+		/*
+		 * Not an SDK: this object does nothing and sends nothing. The Pro plugin and versions up to 2.0.6 look for this
+		 * function, and when it exists they do not load their copy of the same classes. Without it, activating Pro while
+		 * the free plugin is active ends in a fatal error. The check at the top of this file uses it for a second copy too.
+		 */
+		// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedFunctionFound -- Public name since version 1; Pro looks for it.
+		function wrp_fs() {
+			static $sign = null;
+
+			if ( null === $sign ) {
+				$sign = new class() {
+					public function __call( $name, $args ) {
+						return false;
+					}
+				};
+			}
+
+			return $sign;
+		}
+
 		require_once RECENT_PRODUCTS_BLOCK_DIR_PATH . 'inc/class-wrp-legacy.php';
 		require_once RECENT_PRODUCTS_BLOCK_DIR_PATH . 'inc/BlockRenderer.php';
         require_once RECENT_PRODUCTS_BLOCK_DIR_PATH . 'inc/class-wrp-query.php';

@@ -53,6 +53,21 @@ class Recent_Products_Block_Legacy {
 	}
 
 	/**
+	 * Whether a corrected style of one control may be printed for this block.
+	 *
+	 * Up to 2.0.6 some saved settings never reached the page (a shadow, four corner radii, a rem size). Printing them
+	 * now would change pages nobody touched. So the editor notes each control an author changes in the block's
+	 * `appliedControls`, and only those print the corrected style. A new installation has no such pages: always.
+	 *
+	 * @param array  $attributes Block attributes.
+	 * @param string $control    Name of the control, as in src/Components/Backend/Settings/Settings.js.
+	 * @return bool
+	 */
+	public static function is_applied( $attributes, $control ) {
+		return ! self::is_legacy() || in_array( $control, (array) ( $attributes['appliedControls'] ?? [] ), true );
+	}
+
+	/**
 	 * Start of the block wrapper's id. The block's cId follows it.
 	 *
 	 * @return string

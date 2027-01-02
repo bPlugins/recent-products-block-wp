@@ -86,7 +86,7 @@
       "default": {}
     },
     "productShadow": {
-      "type": "object",
+      "type": ["object", "array"],
       "default": {}
     },
     "titleTypo": {
@@ -415,6 +415,10 @@
     "selectTheme": {
       "type": "string",
       "default": "default"
+    },
+    "appliedControls": {
+      "type": "array",
+      "default": []
     }
   },
   "supports": {

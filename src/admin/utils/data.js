@@ -87,7 +87,7 @@ export const welcomeInfo = (adminUrl = "") => ({
           {
             num: 1,
             title: __("Create a ShortCode", "recent-products-block"),
-            body: toHtml(__("Go to <strong>Recent Products</strong> in your admin menu and click <strong>Add New</strong>.", "recent-products-block")),
+            body: toHtml(__("Go to <strong>Recent Products -> ShortCodes</strong> in your admin menu and click <strong>Add New</strong>.", "recent-products-block")),
             link: { url: `${adminUrl}post-new.php?post_type=wrpb`, label: __("Add New", "recent-products-block") },
           },
           {
@@ -119,7 +119,7 @@ export const welcomeInfo = (adminUrl = "") => ({
           {
             num: 1,
             title: __("Create a ShortCode", "recent-products-block"),
-            body: toHtml(__("Go to <strong>Recent Products -> Add New</strong> to build and publish a product grid, then copy its shortcode.", "recent-products-block")),
+            body: toHtml(__("Go to <strong>Recent Products -> ShortCodes</strong> and click <strong>Add New</strong> to build and publish a product grid, then copy its shortcode.", "recent-products-block")),
             link: { url: `${adminUrl}post-new.php?post_type=wrpb`, label: __("Add New", "recent-products-block") },
           },
           {

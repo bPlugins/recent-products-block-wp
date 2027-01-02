@@ -7,13 +7,39 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 
 class BlockRenderer {
+    /**
+     * HTML a product card may contain: post HTML and the data of the cart button. A new installation also gets the
+     * image sizes the browser may choose from. Updated sites keep the image file they show now.
+     *
+     * @return array
+     */
+    public static function allowedHtml() {
+        $allowed = array_merge( wp_kses_allowed_html( 'post' ), [
+            'a' => [
+                'href' => true,
+                'class' => true,
+                'data-quantity' => true,
+                'data-product_id' => true,
+                'data-product_sku' => true,
+                'aria-label' => true,
+                'rel' => true,
+            ]
+        ] );
+
+        if ( ! \Recent_Products_Block_Legacy::is_legacy() ) {
+            $allowed['img'] = array_merge( $allowed['img'] ?? [], [ 'srcset' => true, 'sizes' => true ] );
+        }
+
+        return $allowed;
+    }
+
     public static function singlePostLayout( $attributes, $product ){
         $ID = $product->get_id();
 
         ob_start(); ?>
         <?php // Sites that used an earlier version also keep the old class names: inc/class-wrp-legacy.php. ?>
         <article class='<?php echo esc_attr( \Recent_Products_Block_Legacy::names( 'wrpProduct wrpProduct-' . $ID, 'wrpbProduct wrpbProduct-' . $ID ) ); ?>'>
-            <?php echo wp_kses_post( self::productImage( $product, $attributes ) ); ?>
+            <?php echo wp_kses( self::productImage( $product, $attributes ), self::allowedHtml() ); ?>
             
             <div class='<?php echo esc_attr( \Recent_Products_Block_Legacy::names( 'wrpProductDetails', 'wrpbProductDetails' ) ); ?>'>
                 <?php
@@ -21,18 +47,7 @@ class BlockRenderer {
                     echo wp_kses_post( self::productRating( $product, $attributes ) );
                     echo wp_kses_post( self::productPrice( $product, $attributes ) );
                     
-                    $allowed_html = array_merge( wp_kses_allowed_html( 'post' ), [
-                        'a' => [
-                            'href' => true,
-                            'class' => true,
-                            'data-quantity' => true,
-                            'data-product_id' => true,
-                            'data-product_sku' => true,
-                            'aria-label' => true,
-                            'rel' => true,
-                        ]
-                    ] );
-                    echo wp_kses( self::productAddToCartArea( $product, $attributes ), $allowed_html );
+                    echo wp_kses( self::productAddToCartArea( $product, $attributes ), self::allowedHtml() );
                 ?>
             </div>
 
@@ -45,7 +60,9 @@ class BlockRenderer {
         $ID = $product->get_id();
         $link = esc_url( $product->get_permalink() );
         $hasImage = has_post_thumbnail( $ID );
-        $imgHTML = get_the_post_thumbnail( $ID );
+        // An image without an alternative text of its own gets the product name.
+        $hasAlt = '' !== trim( (string) get_post_meta( get_post_thumbnail_id( $ID ), '_wp_attachment_image_alt', true ) );
+        $imgHTML = get_the_post_thumbnail( $ID, 'post-thumbnail', $hasAlt ? '' : [ 'alt' => wp_strip_all_tags( $product->get_name() ) ] );
         $placeImg = wc_placeholder_img_src();
 
         if( !empty( $attributes['isImage'] ) ){
@@ -53,7 +70,7 @@ class BlockRenderer {
             <a href='<?php echo esc_url( $link ); ?>'>
                 <figure class='<?php echo esc_attr( \Recent_Products_Block_Legacy::names( 'wrpProductImg', 'wrpbProductImg' ) ); ?>'>
                     <?php if ( $hasImage ) {
-                        echo wp_kses_post( $imgHTML );
+                        echo wp_kses( $imgHTML, self::allowedHtml() );
                     } else {
                         ?>
                         <img src="<?php echo esc_url( $placeImg ); ?>" alt="<?php esc_attr_e( 'Placeholder', 'recent-products-block' ); ?>" />

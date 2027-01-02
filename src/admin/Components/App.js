@@ -25,6 +25,11 @@ const cleanupItems = [
   __("Plugin settings (Google Fonts and this option)", "recent-products-block"),
 ];
 
+// The default text of bpl-tools also offers "future updates", which the free plugin gets too.
+const ctaBanner = {
+  description: __("Upgrade to Pro and get every feature and priority support — backed by a 14 days money-back guarantee.", "recent-products-block"),
+};
+
 const App = (props) => {
   const { adminUrl } = props;
 
@@ -50,7 +55,7 @@ const App = (props) => {
 
           <Route
             path="feature-comparison"
-            element={<FeatureCompareBase plans={["free", "pro"]} {...props} product={productInfo} />}
+            element={<FeatureCompareBase plans={["free", "pro"]} ctaBanner={ctaBanner} {...props} product={productInfo} />}
           />
 
           <Route path="settings" element={<Settings {...props} ajaxAction="wrpbSaveUninstallOption" cleanupItems={cleanupItems}><GoogleFontsSetting {...props} /></Settings>} />

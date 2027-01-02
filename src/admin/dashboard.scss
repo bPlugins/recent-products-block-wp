@@ -10,3 +10,14 @@
 }
 
 @import '../../../bpl-tools/Admin/style.scss';
+
+// The Getting Started steps move with translateX(-100%), which only fits a left-to-right row.
+[dir='rtl'] .bPlDashboardGettingStarted {
+	.tabsTrack {
+		direction: ltr;
+	}
+
+	.tabPanel {
+		direction: rtl;
+	}
+}

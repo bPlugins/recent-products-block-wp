@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { __ } from "@wordpress/i18n";
+import { decodeEntities } from "@wordpress/html-entities";
 import {
   InspectorControls,
   BlockControls,
@@ -76,16 +77,31 @@ const Settings = ({ attributes, setAttributes, allCategories }) => {
     addToCartColors,
     onSaleColors,
     styles = {},
+    appliedControls,
 
   } = attributes;
 
   const [device, setDevice] = useState("desktop");
 
+  // Saves a change and notes the control. The page prints the corrected style of noted controls only, so blocks that
+  // nobody changes look as before (Recent_Products_Block_Legacy::is_applied() in inc/class-wrp-legacy.php).
+  const setControl = (control, changed) => {
+    const isChanged = Object.keys(changed).some(
+      (key) => JSON.stringify(changed[key]) !== JSON.stringify(attributes[key]),
+    );
+
+    setAttributes(
+      isChanged
+        ? { ...changed, appliedControls: addArrItem(appliedControls, control) }
+        : changed,
+    );
+  };
+
   const onStockFilterChange = (item, val) => {
-    setAttributes({
+    setControl("query", {
       stockStatus: val
-        ? [...addArrItem(stockStatus, item)]
-        : [...removeArrItem(stockStatus, item)],
+        ? addArrItem(stockStatus, item)
+        : removeArrItem(stockStatus, item),
     });
   };
 
@@ -177,12 +193,12 @@ const Settings = ({ attributes, setAttributes, allCategories }) => {
                           selectedCategories,
                         )?.map((cat) => cat)}
                         onChange={(val) =>
-                          setAttributes({
+                          setControl("query", {
                             selectedCategories: val.map((cat) => cat),
                           })
                         }
                         options={allCategories?.map((cat) => ({
-                          label: `${cat.name} (${cat.count})`,
+                          label: `${decodeEntities(cat.name)} (${cat.count})`,
                           value: cat.slug,
                         }))}
                       />
@@ -223,7 +239,7 @@ const Settings = ({ attributes, setAttributes, allCategories }) => {
                         label={__("Column Gap:", "recent-products-block")}
                         labelPosition="left"
                         value={columnGap}
-                        onChange={(val) => setAttributes({ columnGap: val })}
+                        onChange={(val) => setControl("columnGap", { columnGap: val })}
                         units={[pxUnit(30), perUnit(3), emUnit(2)]}
                         isResetValueOnUnitChange={true}
                       />
@@ -233,7 +249,7 @@ const Settings = ({ attributes, setAttributes, allCategories }) => {
                         label={__("Row Gap:", "recent-products-block")}
                         labelPosition="left"
                         value={rowGap}
-                        onChange={(val) => setAttributes({ rowGap: val })}
+                        onChange={(val) => setControl("rowGap", { rowGap: val })}
                         units={[pxUnit(40), perUnit(3), emUnit(2.5)]}
                         isResetValueOnUnitChange={true}
                       />
@@ -300,7 +316,7 @@ const Settings = ({ attributes, setAttributes, allCategories }) => {
                       label={__("Background:", "recent-products-block")}
                       value={styles["bg"]}
                       onChange={(val) =>
-                        setAttributes({ styles: { ...styles, bg: val } })
+                        setControl("bg", { styles: { ...styles, bg: val } })
                       }
                     />
                     <BoxControl
@@ -315,7 +331,7 @@ const Settings = ({ attributes, setAttributes, allCategories }) => {
                         }
                       }
                       onChange={(val) =>
-                        setAttributes({
+                        setControl("radius", {
                           styles: { ...styles, radius: val },
                         })
                       }
@@ -332,7 +348,7 @@ const Settings = ({ attributes, setAttributes, allCategories }) => {
                         }
                       }
                       onChange={(val) =>
-                        setAttributes({
+                        setControl("padding", {
                           styles: { ...styles, padding: val },
                         })
                       }
@@ -349,7 +365,7 @@ const Settings = ({ attributes, setAttributes, allCategories }) => {
                         }
                       }
                       onChange={(val) =>
-                        setAttributes({
+                        setControl("margin", {
                           styles: { ...styles, margin: val },
                         })
                       }
@@ -359,7 +375,7 @@ const Settings = ({ attributes, setAttributes, allCategories }) => {
                       label={__("Shadow:", "recent-products-block")}
                       value={styles["shadow"]}
                       onChange={(val) =>
-                        setAttributes({
+                        setControl("shadow", {
                           styles: { ...styles, shadow: val },
                         })
                       }
@@ -372,14 +388,14 @@ const Settings = ({ attributes, setAttributes, allCategories }) => {
                     <Background
                       label={__("Background:", "recent-products-block")}
                       value={productBG}
-                      onChange={(val) => setAttributes({ productBG: val })}
+                      onChange={(val) => setControl("productBG", { productBG: val })}
                     />
 
                     <BorderControl
                       label={__("Border:", "recent-products-block")}
                       value={productBorder}
                       onChange={(val) =>
-                        setAttributes({ productBorder: val })
+                        setControl("productBorder", { productBorder: val })
                       }
                     />
 
@@ -387,7 +403,7 @@ const Settings = ({ attributes, setAttributes, allCategories }) => {
                       label={__("Shadow:", "recent-products-block")}
                       value={productShadow}
                       onChange={(val) =>
-                        setAttributes({ productShadow: val })
+                        setControl("productShadow", { productShadow: val })
                       }
                     />
                   </PanelBody>
@@ -402,7 +418,7 @@ const Settings = ({ attributes, setAttributes, allCategories }) => {
                         label={__("Typography:", "recent-products-block")}
                         value={titleTypo}
                         onChange={(val) =>
-                          setAttributes({ titleTypo: val })
+                          setControl("titleTypo", { titleTypo: val })
                         }
                         defaults={{
                           fontSize: { desktop: 22, tablet: 20, mobile: 18 },
@@ -419,7 +435,7 @@ const Settings = ({ attributes, setAttributes, allCategories }) => {
                         label={__("Color:", "recent-products-block")}
                         value={titleColor}
                         onChange={(val) =>
-                          setAttributes({ titleColor: val })
+                          setControl("titleColor", { titleColor: val })
                         }
                         defaultColor="#333"
                       />
@@ -436,7 +452,7 @@ const Settings = ({ attributes, setAttributes, allCategories }) => {
                         label={__("Color:", "recent-products-block")}
                         value={ratingColor}
                         onChange={(val) =>
-                          setAttributes({ ratingColor: val })
+                          setControl("ratingColor", { ratingColor: val })
                         }
                         defaultColor="#ffdf00"
                       />
@@ -453,7 +469,7 @@ const Settings = ({ attributes, setAttributes, allCategories }) => {
                         label={__("Typography:", "recent-products-block")}
                         value={priceTypo}
                         onChange={(val) =>
-                          setAttributes({ priceTypo: val })
+                          setControl("priceTypo", { priceTypo: val })
                         }
                         defaults={{
                           fontSize: { desktop: 14, tablet: 14, mobile: 14 },
@@ -471,7 +487,7 @@ const Settings = ({ attributes, setAttributes, allCategories }) => {
                         label={__("Color:", "recent-products-block")}
                         value={priceColor}
                         onChange={(val) =>
-                          setAttributes({ priceColor: val })
+                          setControl("priceColor", { priceColor: val })
                         }
                         defaultColor="#222"
                       />
@@ -491,7 +507,7 @@ const Settings = ({ attributes, setAttributes, allCategories }) => {
                         label={__("Typography:", "recent-products-block")}
                         value={addToCartTypo}
                         onChange={(val) =>
-                          setAttributes({ addToCartTypo: val })
+                          setControl("addToCartTypo", { addToCartTypo: val })
                         }
                         defaults={{
                           fontSize: { desktop: 15, tablet: 15, mobile: 15 },
@@ -508,7 +524,7 @@ const Settings = ({ attributes, setAttributes, allCategories }) => {
                       <ColorsControl
                         value={addToCartColors}
                         onChange={(val) =>
-                          setAttributes({ addToCartColors: val })
+                          setControl("addToCartColors", { addToCartColors: val })
                         }
                         defaults={{ color: "#fff", bg: "#4527a4" }}
                       />
@@ -523,7 +539,7 @@ const Settings = ({ attributes, setAttributes, allCategories }) => {
                     <ColorsControl
                       value={onSaleColors}
                       onChange={(val) =>
-                        setAttributes({ onSaleColors: val })
+                        setControl("onSaleColors", { onSaleColors: val })
                       }
                       defaults={{ color: "#fff", bg: "#4527a4" }}
                     />
@@ -540,7 +556,7 @@ const Settings = ({ attributes, setAttributes, allCategories }) => {
       <BlockControls>
         <AlignmentToolbar
           value={textAlign}
-          onChange={(val) => setAttributes({ textAlign: val })}
+          onChange={(val) => setControl("textAlign", { textAlign: val })}
         />
 
       </BlockControls>

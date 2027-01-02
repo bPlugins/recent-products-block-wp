@@ -22,7 +22,7 @@
  * than one billing cycle. The build fails if that data is ever added, so the rules cannot go missing.
  *
  * Rules for WordPress components the block settings never show (CORE_UNUSED: date and time pickers, the toggle
- * group) are dropped, and selectors with a generated class such as `.css-5p7d2w-ThumbWrapper` too: that name
+ * group, checkboxes, radio buttons, notices, token fields) and unused button looks (BUTTON_UNUSED) are dropped, and selectors with a generated class such as `.css-5p7d2w-ThumbWrapper` too: that name
  * belongs to one WordPress version, and the `.components-*` selector next to it does the work. The build fails
  * if the script ever uses one of these components.
  *
@@ -44,8 +44,12 @@ const CANDIDATE = /\.(CalendarDay\w*|DayPickerNavigation\w*|helpItem|helpTooltip
 
 const NO_DATA = /\.(playBtn|bannerCaption|videoBtn|pricingCycle(Wrap)?|fcCycle(Wrap)?)(?![\w-])/;
 
-const CORE_UNUSED = /\.components-(datetime|toggle-group-control)|\.css-[a-z0-9]+-[A-Z]/;
-const CORE_COMPONENT = /ToggleGroupControl|Date(Time)?Picker|TimePicker/;
+const CORE_UNUSED = /\.components-(datetime|toggle-group-control|checkbox-control|radio-control|notice|form-token-field)|\.css-[a-z0-9]+-[A-Z]/;
+const CORE_COMPONENT = /ToggleGroupControl|Date(Time)?Picker|TimePicker|CheckboxControl|RadioControl|FormTokenField|\bNotice\b/;
+
+// Looks of the bpl-tools Button that the dashboard never asks for: it uses the default, primary.
+const BUTTON_UNUSED = /\.bPlButton\.(variant-(secondary|danger)|outline|white|size-\w+)|\.linkButton/;
+const BUTTON_LOOK = /\b(variant:"(secondary|danger)"|className:"[^"]*\b(outline|white|linkButton)\b|size:"(small|large|sm|lg)")/;
 
 const checkNoData = () => {
 	const data = fs.readFileSync(path.resolve(__dirname, '../src/admin/utils/data.js'), 'utf8');
@@ -78,7 +82,7 @@ const editorSelector = (js) => (sel) => {
 	return s;
 };
 
-const dashboardSelector = (js) => (sel) => (NO_DATA.test(sel) || isUnused(sel, js) ? null : sel.trim());
+const dashboardSelector = (js) => (sel) => (NO_DATA.test(sel) || BUTTON_UNUSED.test(sel) || isUnused(sel, js) ? null : sel.trim());
 
 const rewriteCss = (css, map, js) => {
 	const root = postcss.parse(css);
@@ -108,6 +112,10 @@ class ScopeEditorCssPlugin {
 						const js = assets[jsName].source().toString();
 						if (name.startsWith('index') && CORE_COMPONENT.test(js)) {
 							compilation.errors.push(new WebpackError(`ScopeEditorCssPlugin: ${jsName} uses ${js.match(CORE_COMPONENT)[0]} now. Remove its classes from CORE_UNUSED.`));
+							return;
+						}
+						if (!name.startsWith('index') && BUTTON_LOOK.test(js)) {
+							compilation.errors.push(new WebpackError(`ScopeEditorCssPlugin: ${jsName} uses ${js.match(BUTTON_LOOK)[0]} now. Remove it from BUTTON_UNUSED.`));
 							return;
 						}
 						const map = name.startsWith('index') ? editorSelector(js) : dashboardSelector(js);

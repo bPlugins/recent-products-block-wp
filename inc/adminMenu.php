@@ -33,11 +33,13 @@ class Recent_Products_Block_Admin {
 		$cap  = 'manage_options';
 		$slug = 'recent-products-dashboard';
 
-		// Top-level menu (Dashboard page callback)
+		// Top-level menu (Dashboard page callback). Editors see it too, because ShortCodes is below it. WordPress opens
+		// ShortCodes only for users who may open the parent, so the parent asks for the capability of ShortCodes.
+		// The Dashboard page itself stays for administrators: the submenu below asks for manage_options.
 		add_menu_page(
 			__( 'Recent Products- bPlugins', 'recent-products-block' ),
 			__( 'Recent Products', 'recent-products-block' ),
-			$cap,
+			current_user_can( $cap ) ? $cap : 'edit_pages',
 			$slug,
 			[ $this, 'renderDashboardPage' ],
 			'dashicons-screenoptions',
@@ -179,16 +181,14 @@ class Recent_Products_Block_Admin {
 	}
 
 	/**
-	 * A visitor who asks for one ShortCode post by its ID does not get its content.
+	 * A visitor who asks for one ShortCode post by its ID gets nothing, not even its title.
 	 *
 	 * @param WP_REST_Response $response Response.
-	 * @return WP_REST_Response
+	 * @return WP_REST_Response|WP_Error
 	 */
 	public function restContentForEditorsOnly( $response ) {
 		if ( ! current_user_can( 'edit_posts' ) ) {
-			$data = $response->get_data();
-			unset( $data['content'] );
-			$response->set_data( $data );
+			return new WP_Error( 'rest_forbidden', __( 'You do not have permission to perform this action.', 'recent-products-block' ), [ 'status' => rest_authorization_required_code() ] );
 		}
 
 		return $response;
@@ -248,6 +248,11 @@ class Recent_Products_Block_Admin {
 
 		wp_reset_postdata();
 		$GLOBALS['post'] = $old_post; // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited
+
+		// Page data of the outer post too, or a loop around the shortcode goes on with the text of the ShortCode.
+		if ( $old_post instanceof WP_Post ) {
+			setup_postdata( $old_post );
+		}
 
 		unset( $rendering[ $post->ID ] );
 

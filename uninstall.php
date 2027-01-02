@@ -19,6 +19,16 @@ if ( is_dir( WP_PLUGIN_DIR . '/recent-products-block-pro' ) ) {
 	return;
 }
 
+// Another copy of this plugin, in a folder with any name, uses the same data too. get_plugins() is in the same core file as uninstall_plugin(), which runs this file.
+foreach ( get_plugins() as $recent_products_block_file => $recent_products_block_data ) {
+	if ( 'recent-products-block' === $recent_products_block_data['TextDomain']
+		&& dirname( $recent_products_block_file ) !== basename( __DIR__ )
+		&& file_exists( WP_PLUGIN_DIR . '/' . $recent_products_block_file ) ) {
+		return;
+	}
+}
+
+// Closures, not functions: two copies deleted together run this file twice in one request.
 /**
  * Deletes what the Freemius Lite SDK of version 2.0.6 and earlier stored for this plugin on the current site.
  *
@@ -27,7 +37,7 @@ if ( is_dir( WP_PLUGIN_DIR . '/recent-products-block-pro' ) ) {
  *
  * @return void
  */
-function recent_products_block_uninstall_sdk_data() {
+$recent_products_block_uninstall_sdk_data = static function () {
 	// fs_lite_accounts is shared with other plugins: remove only this plugin's entries ("users" is common to all).
 	$accounts = get_option( 'fs_lite_accounts' );
 
@@ -46,15 +56,15 @@ function recent_products_block_uninstall_sdk_data() {
 	}
 
 	delete_option( 'recent-products-block-redirect' );
-}
+};
 
 /**
  * Deletes this plugin's data on the current site. Posts and settings only when that site turned the setting on.
  *
  * @return void
  */
-function recent_products_block_uninstall_site() {
-	recent_products_block_uninstall_sdk_data();
+$recent_products_block_uninstall_site = static function () use ( $recent_products_block_uninstall_sdk_data ) {
+	$recent_products_block_uninstall_sdk_data();
 
 	if ( ! get_option( 'wrpbDeleteDataOnUninstall', false ) ) {
 		return;
@@ -74,7 +84,7 @@ function recent_products_block_uninstall_site() {
 	delete_option( 'wrpb_legacy_classes' );
 	delete_option( 'wrpb_settings' );
 	delete_option( 'wrpbDeleteDataOnUninstall' );
-}
+};
 
 if ( is_multisite() ) {
 	$recent_products_block_site_ids = get_sites(
@@ -86,9 +96,9 @@ if ( is_multisite() ) {
 
 	foreach ( $recent_products_block_site_ids as $recent_products_block_site_id ) {
 		switch_to_blog( $recent_products_block_site_id );
-		recent_products_block_uninstall_site();
+		$recent_products_block_uninstall_site();
 		restore_current_blog();
 	}
 } else {
-	recent_products_block_uninstall_site();
+	$recent_products_block_uninstall_site();
 }

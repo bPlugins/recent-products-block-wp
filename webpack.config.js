@@ -80,6 +80,13 @@ module.exports = {
 				enforce: 'pre',
 				use: [tool('add-text-domain-loader.js')]
 			},
+			// Side and device names of three bpl-tools controls, translated.
+			{
+				test: /[\\/](BoxControl[\\/]BoxControl|Device[\\/]Device|BDevice[\\/]BDevice)\.js$/,
+				include: bplTools,
+				enforce: 'pre',
+				use: [tool('translate-labels-loader.js')]
+			},
 			// The padlock, key and crown icons stay out of the bundle: nothing in this plugin is locked.
 			{
 				test: /[\\/]utils[\\/]icons\.js$/,

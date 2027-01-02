@@ -1,4 +1,4 @@
-# Copyright (C) 2026 bPlugins
+# Copyright (C) 2027 bPlugins
 # This file is distributed under the GPLv3 or later.
 msgid ""
 msgstr ""
@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-29T02:20:19+00:00\n"
+"POT-Creation-Date: 2027-01-02T06:26:21+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: recent-products-block\n"
@@ -44,99 +44,100 @@ msgstr ""
 msgid "Please activate WooCommerce to show the products."
 msgstr ""
 
-#: build/render.php:43
+#: build/render.php:48
 msgid "No product found! Please add some or change query..."
 msgstr ""
 
-#: inc/adminMenu.php:38
+#: inc/adminMenu.php:40
 msgid "Recent Products- bPlugins"
 msgstr ""
 
-#: inc/adminMenu.php:39
+#: inc/adminMenu.php:41
 msgid "Recent Products"
 msgstr ""
 
-#: inc/adminMenu.php:50
+#: inc/adminMenu.php:52
 msgid "Help And Demo"
 msgstr ""
 
-#: inc/adminMenu.php:51
+#: inc/adminMenu.php:53
 msgid "Dashboard"
 msgstr ""
 
-#: inc/adminMenu.php:115
+#: inc/adminMenu.php:117
 msgid "Invalid security token."
 msgstr ""
 
-#: inc/adminMenu.php:119
+#: inc/adminMenu.php:121
+#: inc/adminMenu.php:191
 #: inc/class-wrp-settings.php:70
 msgid "You do not have permission to perform this action."
 msgstr ""
 
-#: inc/adminMenu.php:130
+#: inc/adminMenu.php:132
 msgid "Data deletion enabled."
 msgstr ""
 
-#: inc/adminMenu.php:131
+#: inc/adminMenu.php:133
 msgid "Data will be preserved on uninstall."
 msgstr ""
 
-#: inc/adminMenu.php:138
+#: inc/adminMenu.php:140
 msgid "ShortCodes"
 msgstr ""
 
-#: inc/adminMenu.php:139
-#: inc/adminMenu.php:259
+#: inc/adminMenu.php:141
+#: inc/adminMenu.php:264
 msgid "ShortCode"
 msgstr ""
 
-#: inc/adminMenu.php:140
+#: inc/adminMenu.php:142
 #: build/admin-dashboard.js:1
 msgid "Add New"
 msgstr ""
 
-#: inc/adminMenu.php:141
+#: inc/adminMenu.php:143
 msgid "Add New ShortCode"
 msgstr ""
 
-#: inc/adminMenu.php:142
+#: inc/adminMenu.php:144
 msgid "Edit ShortCode"
 msgstr ""
 
-#: inc/adminMenu.php:143
+#: inc/adminMenu.php:145
 msgid "New ShortCode"
 msgstr ""
 
-#: inc/adminMenu.php:144
+#: inc/adminMenu.php:146
 msgid "View ShortCode"
 msgstr ""
 
-#: inc/adminMenu.php:145
+#: inc/adminMenu.php:147
 msgid "Search ShortCodes"
 msgstr ""
 
-#: inc/adminMenu.php:146
+#: inc/adminMenu.php:148
 msgid "No ShortCodes found."
 msgstr ""
 
-#: inc/adminMenu.php:260
+#: inc/adminMenu.php:265
 msgid "Date"
 msgstr ""
 
-#: inc/adminMenu.php:271
+#: inc/adminMenu.php:276
 #: build/admin-post.js:1
 msgid "Copy To Clipboard"
 msgstr ""
 
-#: inc/BlockRenderer.php:59
+#: inc/BlockRenderer.php:76
 msgid "Placeholder"
 msgstr ""
 
-#: inc/BlockRenderer.php:156
+#: inc/BlockRenderer.php:173
 msgid "Sale"
 msgstr ""
 
-#: inc/BlockRenderer.php:160
+#: inc/BlockRenderer.php:177
 msgid "Product on sale"
 msgstr ""
 
@@ -149,12 +150,12 @@ msgid "Google Fonts are off. Nothing is loaded from Google."
 msgstr ""
 
 #. translators: 1: Strong opening tag, 2: Strong closing tag
-#: index.php:100
+#: index.php:120
 #, php-format
 msgid "%1$sRecent Products Block%2$s needs the %1$sWooCommerce%2$s plugin. Please install and activate WooCommerce to show your products."
 msgstr ""
 
-#: index.php:116
+#: index.php:136
 msgid "Upgrade to Pro"
 msgstr ""
 
@@ -872,7 +873,7 @@ msgid "Create a ShortCode"
 msgstr ""
 
 #: build/admin-dashboard.js:1
-msgid "Go to <strong>Recent Products</strong> in your admin menu and click <strong>Add New</strong>."
+msgid "Go to <strong>Recent Products -> ShortCodes</strong> in your admin menu and click <strong>Add New</strong>."
 msgstr ""
 
 #: build/admin-dashboard.js:1
@@ -910,7 +911,7 @@ msgid "Elementor"
 msgstr ""
 
 #: build/admin-dashboard.js:1
-msgid "Go to <strong>Recent Products -> Add New</strong> to build and publish a product grid, then copy its shortcode."
+msgid "Go to <strong>Recent Products -> ShortCodes</strong> and click <strong>Add New</strong> to build and publish a product grid, then copy its shortcode."
 msgstr ""
 
 #: build/admin-dashboard.js:1
@@ -1166,6 +1167,10 @@ msgstr ""
 msgid "Plugin settings (Google Fonts and this option)"
 msgstr ""
 
+#: build/admin-dashboard.js:1
+msgid "Upgrade to Pro and get every feature and priority support — backed by a 14 days money-back guarantee."
+msgstr ""
+
 #: build/admin-post.js:1
 msgid "Copied Successfully!"
 msgstr ""
@@ -1291,6 +1296,34 @@ msgid "Overlay Color:"
 msgstr ""
 
 #: build/index.js:1
+msgid "Top"
+msgstr ""
+
+#: build/index.js:1
+msgid "Right"
+msgstr ""
+
+#: build/index.js:1
+msgid "Bottom"
+msgstr ""
+
+#: build/index.js:1
+msgid "Left"
+msgstr ""
+
+#: build/index.js:1
+msgid "Desktop"
+msgstr ""
+
+#: build/index.js:1
+msgid "Tablet"
+msgstr ""
+
+#: build/index.js:1
+msgid "Mobile"
+msgstr ""
+
+#: build/index.js:1
 msgid "Normal"
 msgstr ""
 
@@ -1328,22 +1361,6 @@ msgstr ""
 
 #: build/index.js:1
 msgid "All Sides"
-msgstr ""
-
-#: build/index.js:1
-msgid "Top"
-msgstr ""
-
-#: build/index.js:1
-msgid "Right"
-msgstr ""
-
-#: build/index.js:1
-msgid "Bottom"
-msgstr ""
-
-#: build/index.js:1
-msgid "Left"
 msgstr ""
 
 #: build/index.js:1

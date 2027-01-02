@@ -1,6 +1,6 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { __ } from "@wordpress/i18n";
-import { withSelect } from "@wordpress/data";
+import { useDispatch, withSelect } from "@wordpress/data";
 import { store as coreStore } from "@wordpress/core-data";
 import { Disabled, Spinner } from "@wordpress/components";
 import apiFetch from "@wordpress/api-fetch";
@@ -8,9 +8,10 @@ import apiFetch from "@wordpress/api-fetch";
 import { tabController } from "../../../../bpl-tools/utils/functions";
 
 import Settings from "./Settings/Settings";
-import { useBlockProps } from "@wordpress/block-editor";
+import { store as blockEditorStore, useBlockProps } from "@wordpress/block-editor";
 import ClipBoard from "./Settings/ClipBoard";
 import { getFontImports } from "../../utils/googleFonts";
+import { addArrItem } from "../../utils/functions";
 
 /**
  * Remove empty / default-ish values to reduce payload size.
@@ -140,6 +141,27 @@ const Edit = (props) => {
   useEffect(() => {
     clientId && setAttributes({ cId: clientId.substring(0, 10) });
   }, [clientId]);
+
+  const { align, appliedControls } = attributes;
+  const wasFull = useRef(align === "full");
+  const { __unstableMarkNextChangeAsNotPersistent: joinUndoStep } =
+    useDispatch(blockEditorStore);
+
+  useEffect(() => {
+    if (align === undefined) {
+      // "None" in the toolbar removes the value, and WordPress then uses the default "wide" again. So save "none".
+      joinUndoStep?.();
+      setAttributes({ align: "none" });
+    } else if (
+      align === "full" &&
+      !wasFull.current &&
+      !appliedControls.includes("align")
+    ) {
+      // Full width reaches the edge of the page for blocks set to it from now on (setControl in Settings.js).
+      joinUndoStep?.();
+      setAttributes({ appliedControls: addArrItem(appliedControls, "align") });
+    }
+  }, [align]);
 
   useEffect(() => tabController(), [isSelected]);
 

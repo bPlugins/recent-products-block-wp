@@ -1,18 +1,8 @@
 import { produce } from "immer";
-export const addArrItem = (arr, item) => {
-  const index = arr.indexOf(item);
-  if (index === -1) {
-    arr.push(item);
-  }
-  return arr;
-};
-export const removeArrItem = (arr, item) => {
-  const index = arr.indexOf(item);
-  if (index > -1) {
-    arr.splice(index, 1);
-  }
-  return arr;
-};
+// Both give a new list. Changing the list itself would change the block's default, and WordPress saves no value that equals the default.
+export const addArrItem = (arr, item) =>
+  arr.includes(item) ? [...arr] : [...arr, item];
+export const removeArrItem = (arr, item) => arr.filter((i) => i !== item);
 export const filterSelected = (taxonomy, selected) =>
   taxonomy
     ?.map((tax) => tax.slug)

@@ -23,10 +23,11 @@ class GetCSS {
 	 * Sanitize a generic CSS value.
 	 * Strips dangerous constructs like expression(), javascript:, extra braces.
 	 *
-	 * @param string $value Raw CSS value.
+	 * @param string $value     Raw CSS value.
+	 * @param bool   $is_modern Whether var() may stay. Only for a color or gradient that was checked as such.
 	 * @return string Sanitized CSS value.
 	 */
-	static function sanitize_css_value( $value ) {
+	static function sanitize_css_value( $value, $is_modern = false ) {
 		$value = self::text( $value );
 
 		if ( '' === $value ) {
@@ -42,9 +43,12 @@ class GetCSS {
 			'/javascript\s*:/i',
 			'/behaviour\s*:/i',
 			'/behavior\s*:/i',
-			'/\bvar\s*\(/i',     // Disable CSS var() injection from user input
 			'/-moz-binding/i',
 		];
+
+		if ( ! $is_modern ) {
+			$blocked_patterns[] = '/\bvar\s*\(/i'; // Disable CSS var() injection from user input
+		}
 
 		foreach ( $blocked_patterns as $pattern ) {
 			if ( preg_match( $pattern, $value ) ) {
@@ -68,13 +72,50 @@ class GetCSS {
 	}
 
 	/**
+	 * A theme color or modern CSS color, such as var(--wp--preset--color--x, #123), color-mix(), oklch() or
+	 * light-dark(). Only the characters such a value needs, every bracket closed, and no function that loads a file.
+	 *
+	 * @param string $value Raw value.
+	 * @return bool
+	 */
+	private static function is_color_function( $value ) {
+		if ( strlen( $value ) > 500 || ! preg_match( '/^[a-z0-9\s#%.,()+*\/_-]+$/iD', $value ) || false !== strpos( $value, '/*' ) || false !== strpos( $value, '*/' ) ) {
+			return false;
+		}
+
+		// It starts with a color function, and only color functions may be used at every depth.
+		if ( ! preg_match( '/^[a-z-]+\(/i', $value ) ) {
+			return false;
+		}
+
+		preg_match_all( '/([a-z0-9_-]*)\s*\(/i', $value, $names );
+		if ( array_diff( array_map( 'strtolower', $names[1] ), [ 'var', 'color-mix', 'color', 'light-dark', 'oklch', 'oklab', 'lch', 'lab', 'hwb', 'rgb', 'rgba', 'hsl', 'hsla' ] ) ) {
+			return false;
+		}
+
+		// One function that closes at the very end.
+		$depth = 0;
+		$last  = strlen( $value ) - 1;
+		for ( $i = 0; $i <= $last; $i++ ) {
+			if ( '(' === $value[ $i ] ) {
+				$depth++;
+			} elseif ( ')' === $value[ $i ] && ( --$depth < 0 || ( 0 === $depth && $i < $last ) ) ) {
+				return false;
+			}
+		}
+
+		return 0 === $depth;
+	}
+
+	/**
 	 * Sanitize a CSS color value.
 	 * Allows: hex, rgb(), rgba(), hsl(), hsla(), named colors, transparent, inherit, currentColor.
 	 *
-	 * @param string $color Raw color string.
+	 * @param string $color     Raw color string.
+	 * @param bool   $is_modern Whether theme colors and modern color functions are allowed too.
 	 * @return string Sanitized color or empty string.
 	 */
-	static function sanitize_css_color( $color ) {
+	static function sanitize_css_color( $color, $is_modern = false ) {
 		$color = trim( self::text( $color ) );
 
 		if ( '' === $color ) {
@@ -129,7 +170,7 @@ class GetCSS {
 			return $color;
 		}
 
-		return '';
+		return $is_modern && self::is_color_function( $color ) ? $color : '';
 	}
 
 	/**
@@ -160,12 +201,38 @@ class GetCSS {
 	}
 
 	/**
+	 * A dimension for a list of values: an emptied one counts as 0, or the next values would move to its place.
+	 *
+	 * @param mixed $value Raw dimension.
+	 * @return string
+	 */
+	private static function dimension_or_zero( $value ) {
+		$value = self::sanitize_css_dimension( $value );
+
+		return '' === $value ? '0px' : $value;
+	}
+
+	/**
+	 * Sanitize a border radius: one to four dimensions. The Border control saves four ("10px 10px 10px 10px").
+	 *
+	 * @param mixed $value Raw radius.
+	 * @return string[] One to four dimensions, or an empty list.
+	 */
+	static function sanitize_css_radius( $value ) {
+		$parts = preg_split( '/\s+/', trim( self::text( $value ) ), -1, PREG_SPLIT_NO_EMPTY );
+		$clean = array_filter( array_map( [ __CLASS__, 'sanitize_css_dimension' ], $parts ), 'strlen' );
+
+		return ( $parts && count( $parts ) <= 4 && count( $clean ) === count( $parts ) ) ? $parts : [];
+	}
+
+	/**
 	 * Sanitize a CSS gradient value.
 	 *
-	 * @param string $gradient Raw gradient string.
+	 * @param string $gradient  Raw gradient string.
+	 * @param bool   $is_modern Whether theme colors, var(--…), are allowed in it.
 	 * @return string Sanitized gradient or empty string.
 	 */
-	static function sanitize_css_gradient( $gradient ) {
+	static function sanitize_css_gradient( $gradient, $is_modern = false ) {
 		$gradient = trim( self::text( $gradient ) );
 
 		if ( '' === $gradient ) {
@@ -178,7 +245,7 @@ class GetCSS {
 		}
 
 		// Apply general sanitization (blocks expressions/scripts, removes braces).
-		$gradient = self::sanitize_css_value( $gradient );
+		$gradient = self::sanitize_css_value( $gradient, $is_modern );
 
 		// Re-check it still looks like a gradient after sanitization.
 		if ( '' === $gradient ) {
@@ -280,13 +347,15 @@ class GetCSS {
 
 
 	// ─── CSS Generation Methods ────────────────────────────────────────
+	// $is_applied: whether the corrected style may be printed (Recent_Products_Block_Legacy::is_applied()).
+	// Without it each method prints exactly what it printed before, so existing pages keep their look.
 
-	static function isValidCSS( $property, $value ) {
+	static function isValidCSS( $property, $value, $is_modern = false ) {
 		if ( empty( $value ) && $value !== '0' && $value !== 0 ) {
 			return '';
 		}
 
-		$value = self::sanitize_css_value( $value );
+		$value = self::sanitize_css_value( $value, $is_modern );
 
 		if ( '' === $value ) {
 			return '';
@@ -295,25 +364,30 @@ class GetCSS {
 		return "$property: $value;";
 	}
 
-	static function getBackgroundCSS( $bg, $isSolid = true, $isGradient = true, $isImage = true ) {
+	static function getBackgroundCSS( $bg, $isSolid = true, $isGradient = true, $isImage = true, $is_applied = false ) {
 
 		$type       = self::sanitize_css_keyword( $bg['type'] ?? 'solid', [ 'solid', 'gradient', 'image' ] ) ?: 'solid';
-		$color      = self::sanitize_css_color( $bg['color'] ?? '' );
-		$gradient   = self::sanitize_css_gradient( $bg['gradient'] ?? 'linear-gradient(135deg, #0040E3, #18D4FD)' );
+		$color      = self::sanitize_css_color( $bg['color'] ?? '', $is_applied );
+		$gradient   = self::sanitize_css_gradient( $bg['gradient'] ?? 'linear-gradient(135deg, #0040E3, #18D4FD)', $is_applied );
 		$image      = $bg['image'] ?? [];
-		$position   = self::sanitize_css_keyword( $bg['position'] ?? 'center center', [
+		$positions  = [
 			'center center', 'center top', 'center bottom',
 			'left top', 'left center', 'left bottom',
 			'right top', 'right center', 'right bottom',
 			'top', 'bottom', 'left', 'right', 'center',
-		] ) ?: 'center center';
+		];
+		if ( $is_applied ) {
+			// The order the position control saves.
+			$positions = array_merge( $positions, [ 'top left', 'top center', 'top right', 'center left', 'center right', 'bottom left', 'bottom center', 'bottom right' ] );
+		}
+		$position   = self::sanitize_css_keyword( $bg['position'] ?? 'center center', $positions ) ?: 'center center';
 		$attachment = self::sanitize_css_keyword( $bg['attachment'] ?? '', [ 'scroll', 'fixed', 'local', '' ] );
 		$repeat     = self::sanitize_css_keyword( $bg['repeat'] ?? '', [ 'repeat', 'no-repeat', 'repeat-x', 'repeat-y', 'space', 'round', '' ] );
 		$size       = self::sanitize_css_keyword( $bg['size'] ?? '', [ 'auto', 'cover', 'contain', '' ] );
-		$overlay    = self::sanitize_css_color( $bg['overlayColor'] ?? '' );
+		$overlay    = self::sanitize_css_color( $bg['overlayColor'] ?? '', $is_applied );
 
 		if ( 'gradient' === $type && $isGradient ) {
-			$styles = self::isValidCSS( 'background', $gradient );
+			$styles = self::isValidCSS( 'background', $gradient, $is_applied );
 
 		} elseif ( 'image' === $type && $isImage ) {
 
@@ -321,7 +395,7 @@ class GetCSS {
 
 			$styles =
 				( '' === $imgUrl ? 'background: url();' : "background: url(\"$imgUrl\");" ) .
-				self::isValidCSS( 'background-color', $overlay ) .
+				self::isValidCSS( 'background-color', $overlay, $is_applied ) .
 				self::isValidCSS( 'background-position', $position ) .
 				self::isValidCSS( 'background-size', $size ) .
 				self::isValidCSS( 'background-repeat', $repeat ) .
@@ -329,19 +403,26 @@ class GetCSS {
 				"background-blend-mode: overlay;";
 
 		} else {
-			$styles = $isSolid ? self::isValidCSS( 'background', $color ) : '';
+			$styles = $isSolid ? self::isValidCSS( 'background', $color, $is_applied ) : '';
 		}
 
 		return $styles;
 	}
 
-	static function getBorderCSS( $border ) {
+	static function getBorderCSS( $border, $is_applied = false ) {
 
 		$width  = self::sanitize_css_dimension( $border['width'] ?? '0px' );
 		$style  = self::sanitize_css_keyword( $border['style'] ?? 'solid', [ 'solid', 'dashed', 'dotted', 'double', 'groove', 'ridge', 'inset', 'outset', 'none', 'hidden' ] ) ?: 'solid';
-		$color  = self::sanitize_css_color( $border['color'] ?? '#0000' );
-		$side   = self::sanitize_css_keyword( $border['side'] ?? 'all', [ 'all', 'top', 'right', 'bottom', 'left', 'top right', 'top left', 'bottom right', 'bottom left', 'top bottom', 'left right' ] ) ?: 'all';
-		$radius = self::sanitize_css_dimension( $border['radius'] ?? '0px' );
+		$color  = self::sanitize_css_color( $border['color'] ?? '#0000', $is_applied );
+		$sides  = [ 'all', 'top', 'right', 'bottom', 'left', 'top right', 'top left', 'bottom right', 'bottom left', 'top bottom', 'left right' ];
+		if ( $is_applied ) {
+			// The names the Sides control saves (topRight), in lower case.
+			$sides = array_merge( $sides, [ 'topright', 'topbottom', 'topleft', 'toprightbottom', 'toprightleft', 'topbottomleft', 'rightbottom', 'rightleft', 'rightbottomleft', 'bottomleft' ] );
+		}
+		$side   = self::sanitize_css_keyword( $border['side'] ?? 'all', $sides ) ?: 'all';
+		$radius = $is_applied
+			? implode( ' ', self::sanitize_css_radius( $border['radius'] ?? '0px' ) )
+			: self::sanitize_css_dimension( $border['radius'] ?? '0px' );
 
 		$borderSideCheck = function( $s ) use ( $side ) {
 			$bSide = strtolower( $side );
@@ -365,29 +446,33 @@ class GetCSS {
 		return $styles;
 	}
 
-	static function getColorsCSS( $colors ) {
+	static function getColorsCSS( $colors, $is_applied = false ) {
 
-		$color     = self::sanitize_css_color( $colors['color'] ?? '' );
+		$color     = self::sanitize_css_color( $colors['color'] ?? '', $is_applied );
 		$bgType    = self::sanitize_css_keyword( $colors['bgType'] ?? 'solid', [ 'solid', 'gradient' ] ) ?: 'solid';
-		$bg        = self::sanitize_css_color( $colors['bg'] ?? '' );
-		$gradient  = self::sanitize_css_gradient( $colors['gradient'] ?? 'linear-gradient(135deg, #0040E3, #18D4FD)' );
+		$bg        = self::sanitize_css_color( $colors['bg'] ?? '', $is_applied );
+		$gradient  = self::sanitize_css_gradient( $colors['gradient'] ?? 'linear-gradient(135deg, #0040E3, #18D4FD)', $is_applied );
 
 		$background = ( 'gradient' === $bgType ) ? $gradient : $bg;
 
-		$styles  = self::isValidCSS( 'color', $color );
-		$styles .= ( $gradient || $bg ) ? self::isValidCSS( 'background', $background ) : '';
+		$styles  = self::isValidCSS( 'color', $color, $is_applied );
+		$styles .= ( $gradient || $bg ) ? self::isValidCSS( 'background', $background, $is_applied ) : '';
 
 		return $styles;
 	}
 
-	static function getShadowCSS( $shadow ) {
+	static function getShadowCSS( $shadow, $is_applied = false ) {
+		// The Shadow control saves a list; older blocks have one shadow.
+		if ( $is_applied && is_array( $shadow ) && isset( $shadow[0] ) ) {
+			return self::getMuiltShadowCSS( $shadow, true );
+		}
 
 		$type     = self::sanitize_css_keyword( $shadow['type'] ?? 'box', [ 'box', 'text' ] ) ?: 'box';
 		$hOffset  = self::sanitize_css_dimension( $shadow['hOffset'] ?? '0px' );
 		$vOffset  = self::sanitize_css_dimension( $shadow['vOffset'] ?? '0px' );
 		$blur     = self::sanitize_css_dimension( $shadow['blur'] ?? '0px' );
 		$spread   = self::sanitize_css_dimension( $shadow['spreed'] ?? '0px' );
-		$color    = self::sanitize_css_color( $shadow['color'] ?? '#7090b0' );
+		$color    = self::sanitize_css_color( $shadow['color'] ?? '#7090b0', $is_applied );
 		$isInset  = ! empty( $shadow['isInset'] );
 
 		$inset       = $isInset ? 'inset' : '';
@@ -400,10 +485,11 @@ class GetCSS {
 		return $styles ?: 'none';
 	}
 
-	static function checkUnit( $size ) {
+	static function checkUnit( $size, $is_applied = false ) {
 
 		$value = self::text( $size );
-		$units = [ 'px', 'em', 'rem', '%', 'vh', 'vw' ];
+		// "3rem" also ends with "em", so rem must come first to be found.
+		$units = $is_applied ? [ 'px', 'rem', 'em', '%', 'vh', 'vw' ] : [ 'px', 'em', 'rem', '%', 'vh', 'vw' ];
 
 		foreach ( $units as $unit ) {
 			if ( substr( $value, -strlen( $unit ) ) === $unit ) {
@@ -423,7 +509,7 @@ class GetCSS {
 		return '';
 	}
 
-	static function getTypoCSS( $selector, $typo, $isFamily = true ) {
+	static function getTypoCSS( $selector, $typo, $isFamily = true, $is_applied = false ) {
 
 		$fontFamily     = $typo['fontFamily'] ?? 'Default';
 		$fontCategory   = self::sanitize_css_font_family( $typo['fontCategory'] ?? 'sans-serif' );
@@ -462,7 +548,7 @@ class GetCSS {
 		$styles =
 			$finalFontFamily .
 			self::isValidCSS( 'font-weight', $fontWeight ) .
-			self::isValidCSS( 'font-size', self::checkUnit( $desktop ) ) .
+			self::isValidCSS( 'font-size', self::checkUnit( $desktop, $is_applied ) ) .
 			self::isValidCSS( 'font-style', $fontStyle ) .
 			self::isValidCSS( 'text-transform', $textTransform ) .
 			self::isValidCSS( 'text-decoration', $textDecoration ) .
@@ -479,28 +565,38 @@ class GetCSS {
 					$selector { $styles }
 
 					$tabBreakpoint {
-						$selector { " . self::isValidCSS( 'font-size', self::checkUnit( $tablet ) ) . " }
+						$selector { " . self::isValidCSS( 'font-size', self::checkUnit( $tablet, $is_applied ) ) . " }
 					}
 
 					$mobileBreakpoint {
-						$selector { " . self::isValidCSS( 'font-size', self::checkUnit( $mobile ) ) . " }
+						$selector { " . self::isValidCSS( 'font-size', self::checkUnit( $mobile, $is_applied ) ) . " }
 					}
 				")
 			)
 		];
 	}
 
-	static function getBoxCSS( $margin ) {
+	static function getBoxCSS( $margin, $is_applied = false ) {
+		if ( $is_applied ) {
+			return implode( ' ', array_map( function ( $side ) use ( $margin ) {
+				return self::dimension_or_zero( $margin[ $side ] ?? '0px' );
+			}, [ 'top', 'right', 'bottom', 'left' ] ) );
+		}
+
 		return self::sanitize_css_dimension( $margin['top'] ?? '0px' ) . ' ' .
 		       self::sanitize_css_dimension( $margin['right'] ?? '0px' ) . ' ' .
 		       self::sanitize_css_dimension( $margin['bottom'] ?? '0px' ) . ' ' .
 		       self::sanitize_css_dimension( $margin['left'] ?? '0px' );
 	}
 
-	static function getMuiltShadowCSS( $shadow ) {
+	static function getMuiltShadowCSS( $shadow, $is_applied = false ) {
 
 		if ( empty( $shadow ) || ! is_array( $shadow ) ) {
 			return 'none';
+		}
+
+		if ( $is_applied ) {
+			return implode( ', ', array_map( [ __CLASS__, 'getOneShadowCSS' ], array_values( $shadow ) ) );
 		}
 
 		$shadow    = $shadow[0] ?? [];
@@ -518,5 +614,21 @@ class GetCSS {
 		return ( 'text' === $type )
 			? "$offset $color"
 			: "$offset $spread $color $inset";
+	}
+
+	/**
+	 * One shadow of a list.
+	 *
+	 * @param mixed $shadow Saved shadow.
+	 * @return string
+	 */
+	private static function getOneShadowCSS( $shadow ) {
+		$type   = self::sanitize_css_keyword( $shadow['type'] ?? 'box', [ 'box', 'text' ] ) ?: 'box';
+		$color  = self::sanitize_css_color( $shadow['color'] ?? '#7090b0', true );
+		$offset = self::dimension_or_zero( $shadow['hOffset'] ?? '' ) . ' ' . self::dimension_or_zero( $shadow['vOffset'] ?? '' ) . ' ' . self::dimension_or_zero( $shadow['blur'] ?? '' );
+
+		return 'text' === $type
+			? trim( "$offset $color" )
+			: trim( $offset . ' ' . self::dimension_or_zero( $shadow['spreed'] ?? '' ) . " $color" ) . ( empty( $shadow['isInset'] ) ? '' : ' inset' );
 	}
 }

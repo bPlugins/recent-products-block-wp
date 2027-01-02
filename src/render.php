@@ -39,6 +39,11 @@ $recent_products_block_products = wc_get_products( Query::args( $attributes ) );
 
 // No product message (non-advanced)
 if ( empty( $recent_products_block_products ) ) {
+    // The text is for the author. Pages that show it to visitors already keep it until the query is changed.
+    if ( ! current_user_can( 'edit_posts' ) && Recent_Products_Block_Legacy::is_applied( $attributes, 'query' ) ) {
+        return;
+    }
+
     echo wp_kses_post( '<h3 class="' . esc_attr( Recent_Products_Block_Legacy::names( 'wrpNoProductFound', 'wrpbNoProductFound' ) ) . '">' .
         esc_html__( 'No product found! Please add some or change query...', 'recent-products-block' ) .
     '</h3>' );
@@ -87,17 +92,7 @@ if ( Recent_Products_Block_Legacy::is_legacy() ) {
     <div class="<?php echo esc_attr( implode( ' ', $recent_products_block_grid_classes ) ); ?>">
 
         <?php
-        $recent_products_block_allowed_html = array_merge( wp_kses_allowed_html( 'post' ), [
-            'a' => [
-                'href'            => true,
-                'class'           => true,
-                'data-quantity'   => true,
-                'data-product_id' => true,
-                'data-product_sku'=> true,
-                'aria-label'      => true,
-                'rel'             => true,
-            ]
-        ] );
+        $recent_products_block_allowed_html = BlockRenderer::allowedHtml();
 
         foreach ( $recent_products_block_products as $recent_products_block_product ) {
 
